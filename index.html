@@ -7,27 +7,30 @@
   <meta name="description" content="شركة الفارس | AL FARES — ساعات فاخرة وكلاسيكية ورياضية بأفضل قيمة مقابل السعر مع تجهيز احترافي وشحن موثوق لكافة المحافظات السورية.">
 
   <!-- ==================== DOMAIN FAVICON & SEARCH RESULT LOGO ==================== -->
-  <!-- ضع صورة اللوجو باسم ALFARES-logo.jpg بجانب هذا الملف في مستودع GitHub لتظهر تلقائياً بجانب الدومين وفي نتائج بحث Google -->
-  <!-- الرابط الاحتياطي المباشر من Google Drive مُفعّل تلقائياً كبديل: https://lh3.googleusercontent.com/d/1jThM2jvCOSfFggr7nPjZvooL1AlC66o6 -->
-  <link id="site-favicon" rel="icon" type="image/jpeg" href="./ALFARES-logo.jpg">
-  <link id="site-shortcut-icon" rel="shortcut icon" type="image/jpeg" href="./ALFARES-logo.jpg">
-  <link id="site-apple-icon" rel="apple-touch-icon" href="./ALFARES-logo.jpg">
+  <!-- صورة أيقونة الموقع بجانب الدومين: ALFARES-icon.jpg بجانب هذا الملف في مستودع GitHub -->
+  <!-- الرابط الاحتياطي المباشر من Google Drive مُفعّل تلقائياً كبديل في حال تعذر تحميل الأيقونة المحلية -->
+  <link id="site-favicon" rel="icon" type="image/jpeg" href="./ALFARES-icon.jpg">
+  <link id="site-shortcut-icon" rel="shortcut icon" type="image/jpeg" href="./ALFARES-icon.jpg">
+  <link id="site-apple-icon" rel="apple-touch-icon" href="./ALFARES-icon.jpg">
   <meta property="og:title" content="شركة الفارس | AL FARES — فخامة الوقت بأفضل قيمة">
   <meta property="og:description" content="شركة الفارس | AL FARES — ساعات فاخرة وكلاسيكية ورياضية بأفضل قيمة مقابل السعر مع تجهيز احترافي وشحن موثوق لكافة المحافظات السورية.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="./ALFARES-logo.jpg">
+  <meta property="og:image" content="./ALFARES-icon.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="./ALFARES-logo.jpg">
+  <meta name="twitter:image" content="./ALFARES-icon.jpg">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
     "name": "شركة الفارس | AL FARES",
-    "logo": "ALFARES-logo.jpg",
-    "image": "https://lh3.googleusercontent.com/d/1jThM2jvCOSfFggr7nPjZvooL1AlC66o6"
+    "logo": "./ALFARES-icon.jpg",
+    "image": "./ALFARES-icon.jpg"
   }
   </script>
 
+  <!-- Performance Preconnects -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://alfares.morhaf-ali-5r.workers.dev" crossorigin>
   <!-- Google Fonts: Cinzel (Luxury Editorial Serif) & Cairo Fallback -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -234,9 +237,10 @@
       inset: 0;
       border-radius: inherit;
       pointer-events: none;
-      opacity: 0.11;
-      background: linear-gradient(130deg, rgba(243, 229, 171, 0.3) 0%, transparent 45%, rgba(212, 175, 55, 0.2) 100%);
-      filter: url(#liquid-refraction);
+      opacity: 0.13;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(243, 229, 171, 0.34), transparent 52%),
+        linear-gradient(130deg, rgba(243, 229, 171, 0.26) 0%, transparent 45%, rgba(212, 175, 55, 0.18) 100%);
       z-index: 0;
     }
 
@@ -2141,22 +2145,194 @@
       border-color: var(--gold-primary); color: var(--gold-light);
       box-shadow: 0 2px 10px rgba(212, 175, 55, 0.22);
     }
-    /* Modal Gallery & Variant Selectors */
-    .modal-gallery-wrap { display: flex; flex-direction: column; gap: 10px; }
+    /* Card Multi-Image Swipe Dots */
+    .card-swipe-dots {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 2, 4, 0.56);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      pointer-events: none;
+    }
+    .card-swipe-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.38);
+      transition: all 0.25s var(--ease-luxury);
+    }
+    .card-swipe-dot.active {
+      width: 15px;
+      border-radius: 999px;
+      background: var(--gold-primary);
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+    }
+    .product-media.is-swipeable {
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+    }
+
+    /* Modal Swipeable Luxury Gallery & Variant Selectors */
+    .modal-gallery-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .modal-gallery-stage {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: rgba(15, 2, 4, 0.68);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+    .modal-gallery-stage.is-swipeable {
+      cursor: grab;
+    }
+    .modal-gallery-stage.is-dragging {
+      cursor: grabbing;
+    }
+    .modal-gallery-track {
+      display: flex;
+      direction: ltr;
+      width: 100%;
+      transition: transform 0.38s var(--ease-luxury);
+      will-change: transform;
+    }
+    .modal-gallery-stage.is-dragging .modal-gallery-track {
+      transition: none;
+    }
+    .modal-gallery-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      min-width: 100%;
+      display: block;
+    }
+    .modal-gallery-slide img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+      -webkit-user-drag: none;
+    }
+    .mg-counter {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 4;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(15, 2, 4, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      color: var(--gold-light);
+      font-size: 0.76rem;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    .mg-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      background: rgba(15, 2, 4, 0.64);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--gold-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.25s var(--ease-luxury);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+    }
+    .mg-nav-btn:hover {
+      background: rgba(212, 175, 55, 0.24);
+      border-color: var(--gold-light);
+      color: var(--text-white);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .mg-nav-btn.mg-prev { right: 10px; }
+    .mg-nav-btn.mg-next { left: 10px; }
+    .mg-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 2, 4, 0.62);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 175, 55, 0.26);
+    }
+    .mg-dot {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.36);
+      cursor: pointer;
+      transition: all 0.26s var(--ease-luxury);
+    }
+    .mg-dot.active {
+      width: 20px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-primary), var(--gold-light));
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.55);
+    }
     .modal-thumbs-row {
-      display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 2px 6px;
       scrollbar-width: thin;
+      scroll-snap-type: x proximity;
     }
     .modal-thumb-btn {
-      width: 64px; height: 64px; flex: 0 0 auto; border-radius: 11px;
-      overflow: hidden; padding: 0; cursor: pointer;
+      width: 62px;
+      height: 62px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      overflow: hidden;
+      padding: 0;
+      cursor: pointer;
       border: 1.5px solid rgba(212, 175, 55, 0.22);
-      background: rgba(15, 2, 4, 0.6); transition: all 0.2s;
+      background: rgba(15, 2, 4, 0.6);
+      opacity: 0.72;
+      transition: all 0.22s var(--ease-luxury);
+      scroll-snap-align: center;
     }
+    .modal-thumb-btn:hover { opacity: 0.95; border-color: rgba(243, 229, 171, 0.5); }
     .modal-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .modal-thumb-btn.active {
+      opacity: 1;
       border-color: var(--gold-primary);
-      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.36);
       transform: translateY(-2px);
     }
     .modal-variant-block {
@@ -2654,13 +2830,108 @@
       color: var(--text-white);
     }
 
+    @media (max-width: 760px) {
+      /* Lighter mobile GPU blur while preserving exact liquid-glass look */
+      .liquid-glass {
+        backdrop-filter: blur(14px) saturate(165%);
+        -webkit-backdrop-filter: blur(14px) saturate(165%);
+      }
+      #splash-curtain {
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+      }
+      .pill-navbar {
+        backdrop-filter: blur(16px) saturate(170%);
+        -webkit-backdrop-filter: blur(16px) saturate(170%);
+      }
+      .modal-backdrop {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      .modal-panel {
+        backdrop-filter: blur(18px) saturate(170%);
+        -webkit-backdrop-filter: blur(18px) saturate(170%);
+      }
+      .products-search-wrap,
+      .products-filter-trigger {
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+    }
+
     @media (max-width: 640px) {
       .products-discovery-bar {
-        flex-direction: column;
-        align-items: stretch;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+        width: 100%;
+      }
+      .products-search-wrap {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 46px;
+        padding: 4px 5px 4px 4px;
+        gap: 4px;
+      }
+      .products-search-icon {
+        padding-right: 6px;
+      }
+      .products-search-icon svg {
+        width: 16px;
+        height: 16px;
+      }
+      .products-search-input {
+        font-size: 0.85rem;
+        padding: 6px 2px;
+      }
+      .products-search-clear {
+        width: 24px;
+        height: 24px;
+      }
+      .products-search-btn {
+        padding: 7px 12px;
+        font-size: 0.8rem;
+        height: 36px;
       }
       .products-filter-trigger {
-        width: 100%;
+        flex: 0 0 auto;
+        width: auto;
+        height: 46px;
+        padding: 0 13px;
+        font-size: 0.84rem;
+        gap: 6px;
+        white-space: nowrap;
+      }
+      .products-filter-trigger svg {
+        width: 15px;
+        height: 15px;
+      }
+      .filter-pills {
+        gap: 7px;
+      }
+      .filter-pill {
+        padding: 8px 14px;
+        font-size: 0.82rem;
+      }
+      .modal-panel {
+        max-width: 96vw;
+        border-radius: 22px;
+      }
+      .modal-body-pad {
+        padding: 16px 14px 22px;
+      }
+      .modal-gallery-slide img {
+        aspect-ratio: 1 / 1;
+      }
+      .mg-nav-btn {
+        width: 34px;
+        height: 34px;
+      }
+      .modal-thumb-btn {
+        width: 54px;
+        height: 54px;
       }
       .fm-budget-grid {
         grid-template-columns: 1fr;
@@ -2670,19 +2941,23 @@
         align-items: stretch;
       }
     }
+
+    @media (max-width: 390px) {
+      .products-search-btn {
+        padding: 6px 10px;
+        font-size: 0.76rem;
+      }
+      .products-filter-trigger {
+        padding: 0 10px;
+        font-size: 0.8rem;
+        gap: 5px;
+      }
+    }
   </style>
 </head>
 <body class="splash-active">
 
-  <!-- Hidden SVG Liquid Glass Refraction Filter -->
-  <svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
-    <defs>
-      <filter id="liquid-refraction">
-        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="9" result="noise"/>
-        <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
+  <!-- Lightweight CSS Glass Sheen Enabled (Zero-Overhead Mobile GPU) -->
 
   <!-- Animated Organic Burgundy Fluid Waves & Interactive Gold Orbs -->
   <canvas id="fluid-canvas" aria-hidden="true"></canvas>
@@ -3822,13 +4097,34 @@
       return updated;
     }
 
-    async function fetchEndpoint(key) {
+    const AL_FARES_CACHE_KEY = "alfares_store_cache_v1";
+
+    function hydrateFromLocalCache() {
+      try {
+        const raw = localStorage.getItem(AL_FARES_CACHE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.payload && applyRemoteDataPayload(parsed.payload)) {
+          return true;
+        }
+      } catch (_e) {}
+      return false;
+    }
+
+    function saveToLocalCache(payload) {
+      try {
+        if (!payload || typeof payload !== "object") return;
+        localStorage.setItem(AL_FARES_CACHE_KEY, JSON.stringify({ ts: Date.now(), payload }));
+      } catch (_e) {}
+    }
+
+    async function fetchEndpoint(key, timeoutMs = 4500) {
       if (!API_CONFIG.BASE_URL) return null;
       const endpoint = API_CONFIG.ENDPOINTS[key];
       if (!endpoint) return null;
       const base = API_CONFIG.BASE_URL.replace(/\/+$/, "");
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7000);
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetch(`${base}${endpoint}`, {
           headers: { Accept: "application/json" },
@@ -3846,17 +4142,20 @@
 
     async function loadAppData() {
       if (API_CONFIG.BASE_URL) {
-        const allPayload = await fetchEndpoint("all");
+        const allPayload = await fetchEndpoint("all", 4500);
         const loadedFromAll = applyRemoteDataPayload(allPayload);
-
-        if (!loadedFromAll) {
+        if (loadedFromAll) {
+          saveToLocalCache(allPayload);
+        } else {
           const keys = ["products", "news", "reviews", "shipping", "settings"];
-          const results = await Promise.all(keys.map((k) => fetchEndpoint(k)));
+          const results = await Promise.all(keys.map((k) => fetchEndpoint(k, 4000)));
           const combined = {};
           keys.forEach((key, idx) => {
             if (results[idx]) combined[key] = results[idx];
           });
-          applyRemoteDataPayload(combined);
+          if (applyRemoteDataPayload(combined)) {
+            saveToLocalCache(combined);
+          }
         }
       }
       applySettings();
@@ -3913,67 +4212,44 @@
     }
 
     async function preloadEverything() {
-      setLoaderProgress(12, "جاري تحميل الخطوط العربية الفاخرة...");
+      setLoaderProgress(20, "جاري تجهيز الخطوط والواجهة...");
 
-      // 1. Preload Custom Fonts (Thmanyah-Bold, Window, Gali, Cinzel)
-      if (document.fonts && document.fonts.load) {
-        await withTimeout(
-          Promise.all([
-            document.fonts.load("700 24px 'Thmanyah-Bold'"),
-            document.fonts.load("400 18px 'Window'"),
-            document.fonts.load("400 16px 'Gali'"),
-            document.fonts.load("600 24px 'Cinzel'"),
-            document.fonts.ready
-          ]),
-          4000
-        );
-      }
-      setLoaderProgress(48, "جاري تجهيز صور التشكيلة...");
+      // Run critical fonts + first 4 visible product images IN PARALLEL with tight non-blocking caps
+      const fontsTask = (document.fonts && document.fonts.load)
+        ? withTimeout(
+            Promise.all([
+              document.fonts.load("700 24px 'Thmanyah-Bold'"),
+              document.fonts.load("400 18px 'Window'"),
+              document.fonts.load("400 16px 'Gali'"),
+              document.fonts.load("600 24px 'Cinzel'")
+            ]),
+            1100
+          )
+        : Promise.resolve();
 
-      // 2. Preload & Decode All Product Images
-      const products = state.data.products || [];
+      const criticalProducts = (state.data.products || []).slice(0, 4);
       let loadedImgs = 0;
-      const totalImgs = Math.max(products.length, 1);
+      const totalImgs = Math.max(criticalProducts.length, 1);
 
-      await withTimeout(
+      const imagesTask = withTimeout(
         Promise.all(
-          products.map((p) => new Promise((resolve) => {
+          criticalProducts.map((p) => new Promise((resolve) => {
+            if (!p || !p.image) { resolve(); return; }
             const img = new Image();
-            img.onload = () => {
+            const done = () => {
               loadedImgs++;
-              setLoaderProgress(48 + (loadedImgs / totalImgs) * 38, "جاري تجهيز صور التشكيلة...");
+              setLoaderProgress(28 + (loadedImgs / totalImgs) * 62, "جاري تجهيز التشكيلة الفاخرة...");
               resolve();
             };
-            img.onerror = () => {
-              loadedImgs++;
-              resolve();
-            };
+            img.onload = done;
+            img.onerror = done;
             img.src = p.image;
-            if (img.decode) {
-              img.decode().then(resolve).catch(() => {});
-            }
           }))
         ),
-        3500
+        1100
       );
 
-      setLoaderProgress(88, "جاري تهيئة موسيقى Night Window...");
-
-      // 3. Preload External Audio if Configured
-      if (AUDIO_URL) {
-        await withTimeout(
-          new Promise((resolve) => {
-            const probe = new Audio();
-            probe.preload = "auto";
-            probe.addEventListener("canplaythrough", resolve, { once: true });
-            probe.addEventListener("error", resolve, { once: true });
-            probe.src = AUDIO_URL;
-          }),
-          2500
-        );
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 420));
-      }
+      await Promise.all([fontsTask, imagesTask]);
 
       setLoaderProgress(100, "التجربة جاهزة للدخول");
       state.assetsReady = true;
@@ -3990,26 +4266,42 @@
        ========================================================================= */
     function initFluidCanvas() {
       const canvas = document.getElementById("fluid-canvas");
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let width = 0;
       let height = 0;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let isMobile = false;
+      let bgGrad = null;
       const pointer = { x: 0.5, y: 0.35, tx: 0.5, ty: 0.35 };
       let animId = null;
+      let lastFrameTime = 0;
 
       function resize() {
         width = window.innerWidth;
         height = window.innerHeight;
+        isMobile = width <= 760;
+        const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgGrad = ctx.createLinearGradient(0, 0, width, height);
+        bgGrad.addColorStop(0, "#0F0204");
+        bgGrad.addColorStop(0.5, "#1D0307");
+        bgGrad.addColorStop(1, "#0F0204");
       }
 
-      window.addEventListener("resize", resize);
-      window.addEventListener("pointermove", (e) => {
-        pointer.tx = e.clientX / Math.max(width, 1);
-        pointer.ty = e.clientY / Math.max(height, 1);
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 120);
       }, { passive: true });
+
+      if (window.matchMedia && window.matchMedia("(hover: hover)").matches) {
+        window.addEventListener("pointermove", (e) => {
+          pointer.tx = e.clientX / Math.max(width, 1);
+          pointer.ty = e.clientY / Math.max(height, 1);
+        }, { passive: true });
+      }
 
       resize();
 
@@ -4017,12 +4309,12 @@
         const yBase = height * yBaseRatio;
         ctx.beginPath();
         ctx.moveTo(0, height);
-        const step = Math.max(20, Math.floor(width / 46));
+        const step = Math.max(isMobile ? 36 : 24, Math.floor(width / (isMobile ? 24 : 38)));
         for (let x = 0; x <= width + step; x += step) {
           const nx = x / Math.max(width, 1);
           const wave1 = Math.sin(nx * freq + t * speed) * amp;
           const wave2 = Math.cos(nx * (freq * 1.6) - t * (speed * 0.7)) * (amp * 0.42);
-          const mouseInfluence = (pointer.y - 0.5) * 30 * Math.sin(nx * Math.PI);
+          const mouseInfluence = (pointer.y - 0.5) * 26 * Math.sin(nx * Math.PI);
           const y = yBase + wave1 + wave2 + mouseInfluence;
           ctx.lineTo(x, y);
         }
@@ -4037,15 +4329,17 @@
       }
 
       function render(now) {
-        const t = now * 0.00048;
-        pointer.x += (pointer.tx - pointer.x) * 0.038;
-        pointer.y += (pointer.ty - pointer.y) * 0.038;
+        animId = requestAnimationFrame(render);
+        if (document.hidden || document.body.classList.contains("modal-open")) return;
+        const minInterval = isMobile ? 42 : 24;
+        if (now - lastFrameTime < minInterval) return;
+        lastFrameTime = now;
 
-        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-        bgGrad.addColorStop(0, "#0F0204");
-        bgGrad.addColorStop(0.5, "#1D0307");
-        bgGrad.addColorStop(1, "#0F0204");
-        ctx.fillStyle = bgGrad;
+        const t = now * 0.00048;
+        pointer.x += (pointer.tx - pointer.x) * 0.04;
+        pointer.y += (pointer.ty - pointer.y) * 0.04;
+
+        ctx.fillStyle = bgGrad || "#0F0204";
         ctx.fillRect(0, 0, width, height);
 
         const orbs = [
@@ -4084,9 +4378,15 @@
 
         drawWave(t, 0.60, 38, 3.0, 0.85, "rgba(74, 14, 23, 0.32)", "rgba(15, 2, 4, 0.05)");
         drawWave(t + 1.9, 0.72, 32, 3.9, -0.7, "rgba(43, 6, 12, 0.5)", "rgba(15, 2, 4, 0.34)");
-        drawWave(t + 3.5, 0.84, 24, 3.5, 0.55, "rgba(74, 14, 23, 0.34)", "rgba(15, 2, 4, 0.82)");
+        if (!isMobile) {
+          drawWave(t + 3.5, 0.84, 24, 3.5, 0.55, "rgba(74, 14, 23, 0.34)", "rgba(15, 2, 4, 0.82)");
+        }
+      }
 
-        animId = requestAnimationFrame(render);
+      if (prefersReduced) {
+        render(0);
+        if (animId) cancelAnimationFrame(animId);
+        return;
       }
 
       if (animId) cancelAnimationFrame(animId);
@@ -4115,12 +4415,21 @@
         if (!AudioCtx) return;
         try {
           if (!audioCtx) audioCtx = new AudioCtx();
-          const b64 = EMBEDDED_GALLERY_JAZZ.split(",")[1];
-          if (!b64) return;
-          const bin = atob(b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          decodedBuffer = await audioCtx.decodeAudioData(bytes.buffer.slice(0));
+          let rawBuf = null;
+          try {
+            const resp = await fetch(EMBEDDED_GALLERY_JAZZ);
+            rawBuf = await resp.arrayBuffer();
+          } catch (_fetchErr) {
+            const b64 = EMBEDDED_GALLERY_JAZZ.split(",")[1];
+            if (!b64) return;
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            rawBuf = bytes.buffer;
+          }
+          if (rawBuf) {
+            decodedBuffer = await audioCtx.decodeAudioData(rawBuf);
+          }
         } catch (_err) {
           decodedBuffer = null;
         }
@@ -4223,13 +4532,7 @@
       }
 
       function init() {
-        // Pre-warm audio metadata cleanly
-        if (!AUDIO_URL && !htmlAudio) {
-          htmlAudio = new Audio(EMBEDDED_GALLERY_JAZZ);
-          htmlAudio.loop = true;
-          htmlAudio.volume = 0.58;
-          htmlAudio.preload = "auto";
-        }
+        // Defer audio initialization until interaction or idle time so page load stays instant
       }
 
       return { init, play, pause, toggle };
@@ -4253,6 +4556,7 @@
        7. DYNAMIC SPECULAR GLARE & 3D CARD TILT
        ========================================================================= */
     function bindGlassPointerEffects(container) {
+      if (window.matchMedia && !window.matchMedia("(hover: hover)").matches) return;
       const cards = container.querySelectorAll(".liquid-glass");
       cards.forEach((card) => {
         if (card.dataset.glareBound) return;
@@ -4344,6 +4648,40 @@
       ].join("");
     }
 
+    function getProductGallery(item) {
+      if (!item) return [];
+      const list = [];
+      const seen = new Set();
+      const pushImg = (url, label) => {
+        const clean = String(url || "").trim();
+        if (!clean || seen.has(clean)) return;
+        seen.add(clean);
+        list.push({ url: clean, label: label || "" });
+      };
+      if (Array.isArray(item.images)) {
+        item.images.forEach((im) => {
+          if (typeof im === "string") pushImg(im, "");
+          else if (im && im.url) pushImg(im.url, im.label || "");
+        });
+      }
+      if (item.image) pushImg(item.image, "");
+      if (Array.isArray(item.colors)) {
+        item.colors.forEach((c) => {
+          if (c && c.imageUrl) pushImg(c.imageUrl, c.name || "");
+        });
+      }
+      if (Array.isArray(item.options)) {
+        item.options.forEach((grp) => {
+          if (grp && Array.isArray(grp.values)) {
+            grp.values.forEach((v) => {
+              if (v && v.imageUrl) pushImg(v.imageUrl, v.label || "");
+            });
+          }
+        });
+      }
+      return list;
+    }
+
     function getProductSelection(item) {
       if (!state.productSelections[item.id]) {
         const sel = { colorIdx: -1, optionIdxByGroup: {}, activeImage: item.image };
@@ -4375,9 +4713,11 @@
       const offerBadgeText = isOffer ? getOfferBadgeText(item) : "";
       const hasOldPrice = Boolean(item.oldPrice && String(item.oldPrice).trim() !== "");
       const sel = getProductSelection(item);
-      const displayImg = sel.activeImage || item.image;
+      const gallery = getProductGallery(item);
+      const displayImg = sel.activeImage || item.image || (gallery[0] && gallery[0].url) || "";
       const displayPrice = resolveActivePrice(item, sel);
-      const imgCount = (item.images && item.images.length) || (item.image ? 1 : 0);
+      const imgCount = gallery.length;
+      const activeImgIdx = Math.max(0, gallery.findIndex((g) => g.url === displayImg));
       const hasColors = item.colors && item.colors.length > 0;
       const hasOptions = item.options && item.options.length > 0;
       const activeColorName = hasColors && sel.colorIdx >= 0 && item.colors[sel.colorIdx] ? item.colors[sel.colorIdx].name : "";
@@ -4414,7 +4754,7 @@
 
       return `
         <article class="product-card liquid-glass${isOffer ? " is-offer-card" : ""}" data-product-id="${item.id}">
-          <div class="product-media">
+          <div class="product-media${imgCount > 1 ? " is-swipeable" : ""}" data-card-swipe-pid="${item.id}">
             <span class="product-cat-badge">${item.category}</span>
             ${isOffer ? `
               <span class="product-offer-badge">
@@ -4426,7 +4766,12 @@
             ` : ""}
             <span class="product-ref-badge">${item.ref}</span>
             ${imgCount > 1 ? `<span class="product-img-count-badge font-num">${imgCount} صور</span>` : ""}
-            <img src="${displayImg}" alt="${item.name}">
+            <img src="${displayImg}" alt="${item.name}" loading="lazy" decoding="async">
+            ${imgCount > 1 ? `
+              <div class="card-swipe-dots" aria-hidden="true">
+                ${gallery.slice(0, 6).map((_, gi) => `<span class="card-swipe-dot ${gi === activeImgIdx ? "active" : ""}"></span>`).join("")}
+              </div>
+            ` : ""}
           </div>
           <div class="product-body">
             <h3 class="product-title">${item.name}</h3>
@@ -4511,6 +4856,47 @@
           const vi = Number(b.dataset.valIdx);
           b.classList.toggle("active", sel.optionIdxByGroup[gi] === vi);
         });
+        const gallery = getProductGallery(item);
+        const activeIdx = Math.max(0, gallery.findIndex((g) => g.url === nextImg));
+        card.querySelectorAll(".card-swipe-dot").forEach((dot, di) => {
+          dot.classList.toggle("active", di === activeIdx);
+        });
+      });
+    }
+
+    function bindCardImageSwipes(container) {
+      if (!container) return;
+      container.querySelectorAll(".product-media.is-swipeable").forEach((mediaEl) => {
+        if (mediaEl.dataset.swipeBound) return;
+        mediaEl.dataset.swipeBound = "1";
+        let startX = 0, startY = 0, tracking = false;
+
+        mediaEl.addEventListener("touchstart", (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          tracking = true;
+        }, { passive: true });
+
+        mediaEl.addEventListener("touchend", (e) => {
+          if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+          tracking = false;
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) < 34 || Math.abs(dx) < Math.abs(dy) * 1.15) return;
+          const pid = mediaEl.dataset.cardSwipePid;
+          const item = (state.data.products || []).find((p) => p.id === pid);
+          if (!item) return;
+          const gallery = getProductGallery(item);
+          if (gallery.length < 2) return;
+          const sel = getProductSelection(item);
+          const curIdx = Math.max(0, gallery.findIndex((g) => g.url === (sel.activeImage || item.image)));
+          const nextIdx = dx < 0
+            ? (curIdx + 1) % gallery.length
+            : (curIdx - 1 + gallery.length) % gallery.length;
+          sel.activeImage = gallery[nextIdx].url;
+          updateProductCardsInDOM(item);
+        }, { passive: true });
       });
     }
 
@@ -4524,7 +4910,7 @@
           if (linkEl) linkEl.setAttribute("href", FALLBACK_DOMAIN_LOGO_URL);
         });
       };
-      testImg.src = "./ALFARES-logo.jpg";
+      testImg.src = "./ALFARES-icon.jpg";
     })();
 
     /* ==================== WATCHES SEARCH & MULTI-FILTER ENGINE ==================== */
@@ -5065,6 +5451,7 @@
 
       grid.innerHTML = filtered.map((item) => renderProductCardHtml(item)).join("");
       bindGlassPointerEffects(grid);
+      bindCardImageSwipes(grid);
     }
 
     function renderOffers() {
@@ -5078,6 +5465,7 @@
       }
       grid.innerHTML = offers.map((item) => renderProductCardHtml(item)).join("");
       bindGlassPointerEffects(grid);
+      bindCardImageSwipes(grid);
     }
 
     let copyToastTimer = null;
@@ -5184,19 +5572,47 @@
       if (!item) return;
 
       const sel = getProductSelection(item);
-      const gallery = (item.images && item.images.length) ? item.images : (item.image ? [{ url: item.image, label: "" }] : []);
+      const gallery = getProductGallery(item);
       const currentImg = sel.activeImage || item.image || (gallery[0] && gallery[0].url) || "";
+      const initialIdx = Math.max(0, gallery.findIndex((g) => g.url === currentImg));
+      const hasMulti = gallery.length > 1;
       const currentPrice = resolveActivePrice(item, sel);
 
       const specsHtml = Object.entries(item.specs || {}).map(([k, v]) => `
         <li><span>${k}</span><span class="font-num">${v}</span></li>
       `).join("");
 
-      const thumbsHtml = gallery.length > 1 ? `
+      const slidesHtml = gallery.map((im, i) => `
+        <div class="modal-gallery-slide">
+          <img src="${im.url}" alt="${(im.label || item.name).replace(/"/g, "&quot;")}" decoding="async">
+        </div>
+      `).join("");
+
+      const galleryStageHtml = `
+        <div id="pm-gallery-stage" class="modal-gallery-stage${hasMulti ? " is-swipeable" : ""}">
+          <div id="pm-gallery-track" class="modal-gallery-track" style="transform:translate3d(-${initialIdx * 100}%,0,0);">
+            ${slidesHtml}
+          </div>
+          ${hasMulti ? `
+            <span id="pm-gallery-counter" class="mg-counter font-num">${initialIdx + 1} / ${gallery.length}</span>
+            <button type="button" id="pm-gallery-prev" class="mg-nav-btn mg-prev" aria-label="الصورة السابقة">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+            <button type="button" id="pm-gallery-next" class="mg-nav-btn mg-next" aria-label="الصورة التالية">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <div id="pm-gallery-dots" class="mg-dots" role="tablist" aria-label="صور الساعة">
+              ${gallery.map((_, i) => `<button type="button" class="mg-dot ${i === initialIdx ? "active" : ""}" data-pm-dot="${i}" aria-label="صورة ${i + 1}"></button>`).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      const thumbsHtml = hasMulti ? `
         <div class="modal-thumbs-row" id="pm-thumbs">
           ${gallery.map((im, i) => `
-            <button type="button" class="modal-thumb-btn ${im.url === currentImg ? "active" : ""}" data-pm-thumb="${im.url.replace(/"/g, "&quot;")}" title="${(im.label || `صورة ${i + 1}`).replace(/"/g, "&quot;")}">
-              <img src="${im.url}" alt="${im.label || item.name}">
+            <button type="button" class="modal-thumb-btn ${i === initialIdx ? "active" : ""}" data-pm-thumb-idx="${i}" data-pm-thumb="${im.url.replace(/"/g, "&quot;")}" title="${(im.label || `صورة ${i + 1}`).replace(/"/g, "&quot;")}">
+              <img src="${im.url}" alt="${im.label || item.name}" loading="lazy" decoding="async">
             </button>
           `).join("")}
         </div>
@@ -5231,7 +5647,7 @@
       content.innerHTML = `
         <div class="modal-product-grid">
           <div class="modal-gallery-wrap">
-            <img id="pm-main-img" class="modal-product-img" src="${currentImg}" alt="${item.name}">
+            ${galleryStageHtml}
             ${thumbsHtml}
           </div>
           <div>
@@ -5269,19 +5685,150 @@
         </div>
       `;
 
-      function setModalImage(url) {
-        if (!url) return;
-        const mainImgEl = document.getElementById("pm-main-img");
-        if (mainImgEl) mainImgEl.src = url;
-        sel.activeImage = url;
-        content.querySelectorAll("[data-pm-thumb]").forEach((t) => {
-          t.classList.toggle("active", t.dataset.pmThumb === url);
+      let activeSlideIdx = initialIdx;
+      const stageEl = document.getElementById("pm-gallery-stage");
+      const trackEl = document.getElementById("pm-gallery-track");
+      const counterEl = document.getElementById("pm-gallery-counter");
+
+      function goToSlide(idx, wrap = true) {
+        if (!gallery.length) return;
+        let next = idx;
+        if (wrap) {
+          next = ((idx % gallery.length) + gallery.length) % gallery.length;
+        } else {
+          next = Math.max(0, Math.min(gallery.length - 1, idx));
+        }
+        activeSlideIdx = next;
+        if (trackEl) {
+          trackEl.style.transform = `translate3d(-${activeSlideIdx * 100}%, 0, 0)`;
+        }
+        if (counterEl) {
+          counterEl.textContent = `${activeSlideIdx + 1} / ${gallery.length}`;
+        }
+        const activeUrl = gallery[activeSlideIdx].url;
+        sel.activeImage = activeUrl;
+        content.querySelectorAll("[data-pm-dot]").forEach((d) => {
+          d.classList.toggle("active", Number(d.dataset.pmDot) === activeSlideIdx);
+        });
+        content.querySelectorAll("[data-pm-thumb-idx]").forEach((t) => {
+          const isAct = Number(t.dataset.pmThumbIdx) === activeSlideIdx;
+          t.classList.toggle("active", isAct);
+          if (isAct && typeof t.scrollIntoView === "function") {
+            t.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          }
         });
         updateProductCardsInDOM(item);
       }
 
-      content.querySelectorAll("[data-pm-thumb]").forEach((btn) => {
-        btn.addEventListener("click", () => setModalImage(btn.dataset.pmThumb));
+      function setModalImage(url) {
+        if (!url) return;
+        const foundIdx = gallery.findIndex((g) => g.url === url);
+        if (foundIdx >= 0) {
+          goToSlide(foundIdx, false);
+        } else {
+          sel.activeImage = url;
+          updateProductCardsInDOM(item);
+        }
+      }
+
+      window.__pmGalleryStep = hasMulti ? (delta) => goToSlide(activeSlideIdx + delta, true) : null;
+
+      if (hasMulti && stageEl && trackEl) {
+        const prevBtn = document.getElementById("pm-gallery-prev");
+        const nextBtn = document.getElementById("pm-gallery-next");
+        if (prevBtn) prevBtn.addEventListener("click", (e) => { e.stopPropagation(); goToSlide(activeSlideIdx - 1, true); });
+        if (nextBtn) nextBtn.addEventListener("click", (e) => { e.stopPropagation(); goToSlide(activeSlideIdx + 1, true); });
+
+        content.querySelectorAll("[data-pm-dot]").forEach((dot) => {
+          dot.addEventListener("click", (e) => {
+            e.stopPropagation();
+            goToSlide(Number(dot.dataset.pmDot), false);
+          });
+        });
+
+        let dragStartX = 0, dragStartY = 0, dragDx = 0, isDragging = false, axisLocked = null, dragStartTime = 0;
+
+        const onDragStart = (x, y) => {
+          dragStartX = x;
+          dragStartY = y;
+          dragDx = 0;
+          isDragging = true;
+          axisLocked = null;
+          dragStartTime = Date.now();
+        };
+
+        const onDragMove = (x, y, evt) => {
+          if (!isDragging) return;
+          const dx = x - dragStartX;
+          const dy = y - dragStartY;
+          if (!axisLocked) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            axisLocked = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+            if (axisLocked === "x") stageEl.classList.add("is-dragging");
+          }
+          if (axisLocked !== "x") return;
+          if (evt && evt.cancelable) evt.preventDefault();
+          // Subtle rubber-band resistance at first/last edges
+          let adjusted = dx;
+          if ((activeSlideIdx === 0 && dx > 0) || (activeSlideIdx === gallery.length - 1 && dx < 0)) {
+            adjusted = dx * 0.32;
+          }
+          dragDx = adjusted;
+          const widthPx = Math.max(stageEl.clientWidth, 1);
+          const offsetPct = (adjusted / widthPx) * 100;
+          trackEl.style.transform = `translate3d(calc(-${activeSlideIdx * 100}% + ${offsetPct}%), 0, 0)`;
+        };
+
+        const onDragEnd = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          stageEl.classList.remove("is-dragging");
+          if (axisLocked === "x") {
+            const elapsed = Math.max(Date.now() - dragStartTime, 1);
+            const velocity = Math.abs(dragDx) / elapsed;
+            const threshold = Math.min(stageEl.clientWidth * 0.16, 48);
+            if (Math.abs(dragDx) > threshold || (Math.abs(dragDx) > 22 && velocity > 0.35)) {
+              if (dragDx < 0) goToSlide(activeSlideIdx + 1, false);
+              else goToSlide(activeSlideIdx - 1, false);
+            } else {
+              goToSlide(activeSlideIdx, false);
+            }
+          }
+          axisLocked = null;
+          dragDx = 0;
+        };
+
+        // Touch swipe (mobile & tablet)
+        stageEl.addEventListener("touchstart", (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          if (e.target.closest("button")) return;
+          onDragStart(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        stageEl.addEventListener("touchmove", (e) => {
+          if (!e.touches || e.touches.length !== 1) return;
+          onDragMove(e.touches[0].clientX, e.touches[0].clientY, e);
+        }, { passive: false });
+        stageEl.addEventListener("touchend", onDragEnd, { passive: true });
+        stageEl.addEventListener("touchcancel", onDragEnd, { passive: true });
+
+        // Mouse drag (desktop & laptop)
+        stageEl.addEventListener("mousedown", (e) => {
+          if (e.button !== 0 || e.target.closest("button")) return;
+          e.preventDefault();
+          onDragStart(e.clientX, e.clientY);
+          const onMouseMove = (me) => onDragMove(me.clientX, me.clientY, me);
+          const onMouseUp = () => {
+            onDragEnd();
+            window.removeEventListener("mousemove", onMouseMove);
+            window.removeEventListener("mouseup", onMouseUp);
+          };
+          window.addEventListener("mousemove", onMouseMove);
+          window.addEventListener("mouseup", onMouseUp);
+        });
+      }
+
+      content.querySelectorAll("[data-pm-thumb-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => goToSlide(Number(btn.dataset.pmThumbIdx), false));
       });
 
       content.querySelectorAll("[data-pm-color]").forEach((btn) => {
@@ -5814,7 +6361,20 @@
         if (e.target.id === "news-modal") closeModals();
       });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeModals();
+        if (e.key === "Escape") {
+          closeModals();
+          return;
+        }
+        const pm = document.getElementById("product-modal");
+        if (pm && pm.classList.contains("open") && typeof window.__pmGalleryStep === "function") {
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            window.__pmGalleryStep(1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            window.__pmGalleryStep(-1);
+          }
+        }
       });
 
       const track = document.getElementById("reviews-track");
@@ -5877,11 +6437,15 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       applyBrandLogo();
+      hydrateFromLocalCache();
+      applySettings();
+      renderAll();
       audioEngine.init();
       initFluidCanvas();
       initTriviaRotator();
       initInteractions();
-      await loadAppData();
+      // Fetch live API data & preload critical fonts/images in parallel (non-blocking fast boot)
+      loadAppData();
       await preloadEverything();
     });
   </script>
