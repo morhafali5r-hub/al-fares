@@ -6,6 +6,28 @@
   <title>شركة الفارس | AL FARES — فخامة الوقت بأفضل قيمة</title>
   <meta name="description" content="شركة الفارس | AL FARES — ساعات فاخرة وكلاسيكية ورياضية بأفضل قيمة مقابل السعر مع تجهيز احترافي وشحن موثوق لكافة المحافظات السورية.">
 
+  <!-- ==================== DOMAIN FAVICON & SEARCH RESULT LOGO ==================== -->
+  <!-- ضع صورة اللوجو باسم ALFARES-logo.jpg بجانب هذا الملف في مستودع GitHub لتظهر تلقائياً بجانب الدومين وفي نتائج بحث Google -->
+  <!-- الرابط الاحتياطي المباشر من Google Drive مُفعّل تلقائياً كبديل: https://lh3.googleusercontent.com/d/1jThM2jvCOSfFggr7nPjZvooL1AlC66o6 -->
+  <link id="site-favicon" rel="icon" type="image/jpeg" href="./ALFARES-logo.jpg">
+  <link id="site-shortcut-icon" rel="shortcut icon" type="image/jpeg" href="./ALFARES-logo.jpg">
+  <link id="site-apple-icon" rel="apple-touch-icon" href="./ALFARES-logo.jpg">
+  <meta property="og:title" content="شركة الفارس | AL FARES — فخامة الوقت بأفضل قيمة">
+  <meta property="og:description" content="شركة الفارس | AL FARES — ساعات فاخرة وكلاسيكية ورياضية بأفضل قيمة مقابل السعر مع تجهيز احترافي وشحن موثوق لكافة المحافظات السورية.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./ALFARES-logo.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="./ALFARES-logo.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "شركة الفارس | AL FARES",
+    "logo": "ALFARES-logo.jpg",
+    "image": "https://lh3.googleusercontent.com/d/1jThM2jvCOSfFggr7nPjZvooL1AlC66o6"
+  }
+  </script>
+
   <!-- Google Fonts: Cinzel (Luxury Editorial Serif) & Cairo Fallback -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2064,6 +2086,590 @@
       color: var(--text-champagne);
       font-size: 0.96rem;
     }
+
+    /* === DYNAMIC VARIANTS (COLORS, OPTIONS & MULTI-IMAGE GALLERY) === */
+    .product-media img {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .product-media img.img-switching { opacity: 0.35; }
+    .product-img-count-badge {
+      position: absolute; bottom: 10px; left: 10px; z-index: 3;
+      padding: 3px 9px; border-radius: 999px;
+      background: rgba(15, 2, 4, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      color: var(--gold-light); font-size: 0.7rem;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .card-variant-strip {
+      display: flex; flex-direction: column; gap: 8px;
+      margin: 8px 0 12px; padding-top: 8px;
+      border-top: 1px solid rgba(212, 175, 55, 0.14);
+    }
+    .card-swatches-row {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+    }
+    .card-swatch-label {
+      font-size: 0.74rem; color: var(--text-muted); margin-left: 2px;
+    }
+    .color-swatch-btn {
+      width: 22px; height: 22px; border-radius: 50%; padding: 0;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer; position: relative; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .color-swatch-btn:hover { transform: scale(1.14); border-color: var(--gold-light); }
+    .color-swatch-btn.active {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 2px rgba(15,2,4,0.9), 0 0 0 4px var(--gold-primary);
+      transform: scale(1.12);
+    }
+    .card-options-row {
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .option-pill-btn {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      color: var(--text-champagne); cursor: pointer;
+      transition: all 0.2s ease; font-family: var(--font-sub);
+    }
+    .option-pill-btn:hover {
+      border-color: var(--gold-primary); color: var(--gold-light);
+    }
+    .option-pill-btn.active {
+      background: linear-gradient(135deg, rgba(212,175,55,0.26), rgba(170,124,17,0.18));
+      border-color: var(--gold-primary); color: var(--gold-light);
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.22);
+    }
+    /* Modal Gallery & Variant Selectors */
+    .modal-gallery-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .modal-thumbs-row {
+      display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px;
+      scrollbar-width: thin;
+    }
+    .modal-thumb-btn {
+      width: 64px; height: 64px; flex: 0 0 auto; border-radius: 11px;
+      overflow: hidden; padding: 0; cursor: pointer;
+      border: 1.5px solid rgba(212, 175, 55, 0.22);
+      background: rgba(15, 2, 4, 0.6); transition: all 0.2s;
+    }
+    .modal-thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .modal-thumb-btn.active {
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.35);
+      transform: translateY(-2px);
+    }
+    .modal-variant-block {
+      margin: 12px 0; padding: 12px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+    }
+    .modal-variant-title {
+      font-family: var(--font-sub); font-size: 0.84rem;
+      color: var(--gold-light); margin-bottom: 8px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .modal-variant-title span { color: var(--text-ivory); font-weight: 400; }
+    .modal-swatches-list { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+    .modal-color-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer;
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.22);
+      color: var(--text-champagne); font-size: 0.8rem; font-family: var(--font-sub);
+      transition: all 0.2s;
+    }
+    .modal-color-chip:hover { border-color: var(--gold-primary); }
+    .modal-color-chip.active {
+      background: rgba(212,175,55,0.2); border-color: var(--gold-primary); color: var(--gold-light);
+    }
+    .modal-color-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.45); display: inline-block;
+    }
+
+    /* ==================== WATCHES SEARCH & ADVANCED FILTER ==================== */
+    .products-discovery-bar {
+      max-width: 820px;
+      margin: 0 auto 22px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .products-search-wrap {
+      flex: 1 1 320px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px 6px 6px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: rgba(43, 6, 12, 0.38);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: var(--glass-bevel), 0 12px 30px rgba(0, 0, 0, 0.34);
+      transition: border-color 0.3s var(--ease-luxury), box-shadow 0.3s var(--ease-luxury);
+    }
+
+    .products-search-wrap:focus-within {
+      border-color: var(--gold-light);
+      box-shadow: var(--glass-bevel), 0 0 0 3px rgba(212, 175, 55, 0.14), 0 14px 34px rgba(0, 0, 0, 0.44);
+    }
+
+    .products-search-icon {
+      color: var(--gold-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .products-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-white);
+      font-family: var(--font-body);
+      font-size: 0.94rem;
+      padding: 8px 4px;
+      outline: none;
+    }
+
+    .products-search-input::placeholder {
+      color: rgba(232, 213, 181, 0.56);
+    }
+
+    .products-search-clear {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-champagne);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.22s ease;
+    }
+
+    .products-search-clear.visible {
+      display: inline-flex;
+    }
+
+    .products-search-clear:hover {
+      border-color: var(--gold-light);
+      color: var(--text-white);
+      background: rgba(212, 175, 55, 0.18);
+    }
+
+    .products-search-btn {
+      padding: 9px 20px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(243, 229, 171, 0.5);
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary), var(--gold-light));
+      color: #160306;
+      font-family: var(--font-sub);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: transform 0.25s var(--ease-luxury), box-shadow 0.25s ease;
+    }
+
+    .products-search-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(212, 175, 55, 0.32);
+    }
+
+    .products-filter-trigger {
+      padding: 13px 22px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(43, 6, 12, 0.48));
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: var(--gold-light);
+      font-family: var(--font-sub);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: var(--glass-bevel), 0 12px 30px rgba(0, 0, 0, 0.32);
+      transition: all 0.3s var(--ease-luxury);
+      flex-shrink: 0;
+    }
+
+    .products-filter-trigger:hover,
+    .products-filter-trigger.has-active {
+      border-color: var(--gold-light);
+      color: var(--text-white);
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.22), rgba(74, 14, 23, 0.62));
+      box-shadow: var(--glass-bevel), 0 12px 32px rgba(212, 175, 55, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .filter-count-badge {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+      color: #160306;
+      font-family: var(--font-num);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .filter-count-badge.visible {
+      display: inline-flex;
+    }
+
+    .active-filters-bar {
+      max-width: 1000px;
+      margin: -26px auto 30px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .active-filters-bar.visible {
+      display: flex;
+    }
+
+    .active-results-count {
+      font-family: var(--font-num);
+      font-size: 0.84rem;
+      color: var(--text-champagne);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 2, 4, 0.45);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+    }
+
+    .active-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      background: rgba(74, 14, 23, 0.56);
+      color: var(--gold-light);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .active-filter-chip:hover {
+      border-color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.2);
+      color: var(--text-white);
+    }
+
+    .active-filter-clear-all {
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sub);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .active-filter-clear-all:hover {
+      border-color: var(--gold-light);
+      color: var(--text-white);
+    }
+
+    .products-empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 26px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .products-empty-state h3 {
+      font-family: var(--font-sub);
+      color: var(--gold-light);
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    .products-empty-state p {
+      color: var(--text-muted);
+      max-width: 440px;
+      margin: 0;
+      font-size: 0.94rem;
+    }
+
+    /* Filter Modal Panel */
+    #filter-modal .modal-panel {
+      max-width: 760px;
+    }
+
+    .fm-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+      padding-left: 42px;
+    }
+
+    .fm-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.34);
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.2), rgba(43, 6, 12, 0.55));
+      color: var(--gold-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .fm-title {
+      font-family: var(--font-sub);
+      font-size: 1.32rem;
+      color: var(--gold-light);
+      margin: 0 0 4px;
+    }
+
+    .fm-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .fm-sections {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-left: 4px;
+    }
+
+    .fm-group {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      background: rgba(15, 2, 4, 0.38);
+    }
+
+    .fm-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fm-group-title {
+      font-family: var(--font-sub);
+      font-size: 0.98rem;
+      color: var(--text-white);
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fm-group-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-family: var(--font-num);
+    }
+
+    .fm-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fm-chip {
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      background: rgba(43, 6, 12, 0.36);
+      color: var(--text-champagne);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.22s var(--ease-luxury);
+    }
+
+    .fm-chip:hover {
+      border-color: var(--gold-light);
+      color: var(--text-white);
+    }
+
+    .fm-chip.selected {
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary), var(--gold-light));
+      color: #160306;
+      border-color: var(--gold-light);
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.24);
+    }
+
+    .fm-color-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+    }
+
+    .fm-budget-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .fm-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .fm-field label {
+      font-size: 0.82rem;
+      color: var(--text-champagne);
+      font-family: var(--font-sub);
+    }
+
+    .fm-input-box {
+      display: flex;
+      align-items: center;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      background: rgba(43, 6, 12, 0.34);
+      padding: 0 12px;
+      transition: border-color 0.22s ease;
+    }
+
+    .fm-input-box:focus-within {
+      border-color: var(--gold-light);
+    }
+
+    .fm-input-box input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-white);
+      font-family: var(--font-num);
+      font-size: 0.96rem;
+      padding: 10px 0;
+      outline: none;
+    }
+
+    .fm-input-box input::placeholder {
+      color: rgba(232, 213, 181, 0.45);
+    }
+
+    .fm-currency-tag {
+      color: var(--gold-primary);
+      font-family: var(--font-num);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .fm-footer {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(212, 175, 55, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .fm-apply-btn {
+      flex: 1 1 220px;
+      padding: 13px 24px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--gold-light);
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary), var(--gold-light));
+      color: #160306;
+      font-family: var(--font-sub);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-luxury), box-shadow 0.25s ease;
+    }
+
+    .fm-apply-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(212, 175, 55, 0.34);
+    }
+
+    .fm-reset-btn {
+      padding: 13px 22px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: rgba(43, 6, 12, 0.42);
+      color: var(--text-champagne);
+      font-family: var(--font-sub);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+
+    .fm-reset-btn:hover {
+      border-color: var(--gold-light);
+      color: var(--text-white);
+    }
+
+    @media (max-width: 640px) {
+      .products-discovery-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .products-filter-trigger {
+        width: 100%;
+      }
+      .fm-budget-grid {
+        grid-template-columns: 1fr;
+      }
+      .fm-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+    }
   </style>
 </head>
 <body class="splash-active">
@@ -2284,6 +2890,27 @@
         </p>
       </div>
 
+      <div class="products-discovery-bar" aria-label="البحث والفلترة في الساعات">
+        <div class="products-search-wrap">
+          <span class="products-search-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </span>
+          <input id="product-search-input" class="products-search-input" type="search" placeholder="ابحث باسم الساعة، الموديل، اللون، السوار، أو أي مواصفة..." aria-label="البحث في الساعات" autocomplete="off">
+          <button id="product-search-clear" class="products-search-clear" type="button" aria-label="مسح البحث">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+          <button id="product-search-btn" class="products-search-btn" type="button">بحث</button>
+        </div>
+
+        <button id="product-filter-open-btn" class="products-filter-trigger" type="button" aria-haspopup="dialog" aria-controls="filter-modal">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+          </svg>
+          <span>فلترة</span>
+          <span id="product-filter-badge" class="filter-count-badge" aria-live="polite">0</span>
+        </button>
+      </div>
+
       <div id="product-filters" class="filter-pills" role="tablist" aria-label="تصنيف الساعات">
         <button type="button" class="filter-pill active" data-category="الكل" role="tab" aria-selected="true">الكل</button>
         <button type="button" class="filter-pill" data-category="كلاسيك" role="tab" aria-selected="false">كلاسيك</button>
@@ -2291,6 +2918,8 @@
         <button type="button" class="filter-pill" data-category="رياضي" role="tab" aria-selected="false">رياضي</button>
         <button type="button" class="filter-pill filter-pill-offer" data-category="ساعات العروض" role="tab" aria-selected="false">✦ ساعات العروض</button>
       </div>
+
+      <div id="active-filters-bar" class="active-filters-bar" aria-live="polite"></div>
 
       <div id="products-grid" class="products-grid"></div>
     </section>
@@ -2480,6 +3109,35 @@
     </div>
   </div>
 
+  <!-- ==================== WATCHES ADVANCED FILTER MODAL ==================== -->
+  <div id="filter-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fm-title">
+    <div class="modal-panel">
+      <button id="fm-close" class="modal-close" type="button" aria-label="إغلاق نافذة الفلترة">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+      <div class="modal-body-pad">
+        <div class="fm-header">
+          <span class="fm-icon-badge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+            </svg>
+          </span>
+          <div>
+            <h3 id="fm-title" class="fm-title">فلترة الساعات حسب المواصفات</h3>
+            <p class="fm-subtitle">يمكنك اختيار أكثر من تصنيف، أكثر من لون، وتحديد ميزانيتك بدقة لعرض الساعات المناسبة.</p>
+          </div>
+        </div>
+
+        <div id="fm-sections" class="fm-sections"></div>
+
+        <div class="fm-footer">
+          <button id="fm-reset-btn" class="fm-reset-btn" type="button">إعادة تعيين الكل</button>
+          <button id="fm-apply-btn" class="fm-apply-btn" type="button">عرض النتائج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== CLIPBOARD COPY TOAST ==================== -->
   <div id="copy-toast" class="copy-toast" role="status" aria-live="polite" aria-atomic="true">
     <svg class="copy-toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2550,6 +3208,8 @@
         logoUrl: BRAND_LOGO_URL,
         audioUrl: AUDIO_URL,
         trackTitle: TRACK_TITLE,
+        categories: ["كلاسيك", "فاخر", "رياضي"],
+        showOffersFilter: true,
         trivia: HOROLOGY_TRIVIA
       },
 
@@ -2870,8 +3530,18 @@
       selectedCategory: "الكل",
       selectedGov: "دمشق وريفها",
       searchQuery: "",
+      productSearchQuery: "",
+      productFilters: {
+        categories: [],
+        onlyOffers: false,
+        colors: [],
+        priceMin: "",
+        priceMax: "",
+        specs: {}
+      },
       audioPlaying: false,
-      assetsReady: false
+      assetsReady: false,
+      productSelections: {}
     };
 
     function getActiveSettings() {
@@ -3031,7 +3701,50 @@
       );
       const rawBadge = item.offerBadge ?? item.offer_badge ?? item.discountBadge ?? item.discount_badge ?? item.discount ?? "";
       item.offerBadge = rawBadge !== undefined && rawBadge !== null ? String(rawBadge).trim() : "";
-      item.image = item.image || item.imageUrl || item.image_url || "";
+      const rawImgs = Array.isArray(item.images) ? item.images : [];
+      const normImgs = [];
+      rawImgs.forEach((im, i) => {
+        const u = typeof im === "string" ? im.trim() : String((im && im.url) || "").trim();
+        if (!u) return;
+        normImgs.push({
+          id: (im && im.id) || `img-${i}`,
+          url: u,
+          label: (im && im.label) ? String(im.label) : "",
+          isMain: Boolean(im && im.isMain)
+        });
+      });
+      const legacyImg = String(item.image || item.imageUrl || item.image_url || "").trim();
+      if (legacyImg && !normImgs.some((x) => x.url === legacyImg)) {
+        normImgs.unshift({ id: "img-main", url: legacyImg, label: "الصورة الرئيسية", isMain: true });
+      }
+      if (normImgs.length && !normImgs.some((x) => x.isMain)) {
+        normImgs[0].isMain = true;
+      }
+      const mainImg = normImgs.find((x) => x.isMain) || normImgs[0];
+      item.images = normImgs;
+      item.image = (mainImg && mainImg.url) || legacyImg || "";
+      item.colors = Array.isArray(item.colors)
+        ? item.colors.filter((c) => c && (c.name || c.imageUrl)).map((c, i) => ({
+            id: c.id || `c-${i}`,
+            name: String(c.name || "").trim(),
+            hex: String(c.hex || "#1a1a1a").trim(),
+            imageUrl: String(c.imageUrl || "").trim()
+          }))
+        : [];
+      item.options = Array.isArray(item.options)
+        ? item.options.map((g, gi) => ({
+            id: (g && g.id) || `og-${gi}`,
+            name: String((g && g.name) || "").trim(),
+            values: Array.isArray(g && g.values)
+              ? g.values.filter((v) => v && v.label).map((v, vi) => ({
+                  id: v.id || `ov-${gi}-${vi}`,
+                  label: String(v.label || "").trim(),
+                  imageUrl: String(v.imageUrl || "").trim(),
+                  price: String(v.price || "").trim()
+                }))
+              : []
+          })).filter((g) => g.name && g.values.length)
+        : [];
       item.description = item.description || item.desc || "";
       if (typeof item.specs === "string") {
         try {
@@ -3596,11 +4309,108 @@
       return "عرض خاص";
     }
 
+    function getStoreCategories() {
+      const s = getActiveSettings();
+      const configured = Array.isArray(s.categories) && s.categories.length
+        ? s.categories.map((c) => (typeof c === "string" ? c.trim() : String((c && (c.name || c.label)) || "").trim())).filter(Boolean)
+        : ["كلاسيك", "فاخر", "رياضي"];
+      const seen = new Set(configured);
+      (state.data.products || []).forEach((p) => {
+        const cat = String(p.category || "").trim();
+        if (cat && cat !== "الكل" && cat !== "ساعات العروض" && !seen.has(cat)) {
+          seen.add(cat);
+          configured.push(cat);
+        }
+      });
+      return configured;
+    }
+
+    function renderCategoryFilters() {
+      const filterWrap = document.getElementById("product-filters");
+      if (!filterWrap) return;
+      const s = getActiveSettings();
+      const cats = getStoreCategories();
+      const showOffers = s.showOffersFilter !== false;
+      const valid = ["الكل", ...cats, ...(showOffers ? ["ساعات العروض"] : [])];
+      if (!valid.includes(state.selectedCategory)) {
+        state.selectedCategory = "الكل";
+      }
+      filterWrap.innerHTML = [
+        `<button type="button" class="filter-pill ${state.selectedCategory === "الكل" ? "active" : ""}" data-category="الكل" role="tab" aria-selected="${state.selectedCategory === "الكل" ? "true" : "false"}">الكل</button>`,
+        ...cats.map((c) => `
+          <button type="button" class="filter-pill ${state.selectedCategory === c ? "active" : ""}" data-category="${c.replace(/"/g, "&quot;")}" role="tab" aria-selected="${state.selectedCategory === c ? "true" : "false"}">${c}</button>
+        `),
+        showOffers ? `<button type="button" class="filter-pill filter-pill-offer ${state.selectedCategory === "ساعات العروض" ? "active" : ""}" data-category="ساعات العروض" role="tab" aria-selected="${state.selectedCategory === "ساعات العروض" ? "true" : "false"}">✦ ساعات العروض</button>` : ""
+      ].join("");
+    }
+
+    function getProductSelection(item) {
+      if (!state.productSelections[item.id]) {
+        const sel = { colorIdx: -1, optionIdxByGroup: {}, activeImage: item.image };
+        if (item.colors && item.colors.length) {
+          const matchIdx = item.colors.findIndex((c) => c.imageUrl && c.imageUrl === item.image);
+          sel.colorIdx = matchIdx >= 0 ? matchIdx : -1;
+        }
+        state.productSelections[item.id] = sel;
+      }
+      return state.productSelections[item.id];
+    }
+
+    function resolveActivePrice(item, sel) {
+      let price = item.price || "";
+      if (item.options && sel && sel.optionIdxByGroup) {
+        item.options.forEach((grp, gi) => {
+          const vi = sel.optionIdxByGroup[gi];
+          if (vi !== undefined && grp.values[vi] && grp.values[vi].price) {
+            price = grp.values[vi].price;
+          }
+        });
+      }
+      return price;
+    }
+
     function renderProductCardHtml(item) {
       const miniSpecs = Object.values(item.specs || {}).slice(0, 2);
       const isOffer = isOfferWatch(item);
       const offerBadgeText = isOffer ? getOfferBadgeText(item) : "";
       const hasOldPrice = Boolean(item.oldPrice && String(item.oldPrice).trim() !== "");
+      const sel = getProductSelection(item);
+      const displayImg = sel.activeImage || item.image;
+      const displayPrice = resolveActivePrice(item, sel);
+      const imgCount = (item.images && item.images.length) || (item.image ? 1 : 0);
+      const hasColors = item.colors && item.colors.length > 0;
+      const hasOptions = item.options && item.options.length > 0;
+      const activeColorName = hasColors && sel.colorIdx >= 0 && item.colors[sel.colorIdx] ? item.colors[sel.colorIdx].name : "";
+
+      const variantsHtml = (hasColors || hasOptions) ? `
+        <div class="card-variant-strip">
+          ${hasColors ? `
+            <div class="card-swatches-row">
+              <span class="card-swatch-label">${activeColorName ? `اللون: ${activeColorName}` : "الألوان:"}</span>
+              ${item.colors.map((c, ci) => `
+                <button type="button"
+                  class="color-swatch-btn ${sel.colorIdx === ci ? "active" : ""}"
+                  style="background:${c.hex || "#1a1a1a"};"
+                  title="${(c.name || "").replace(/"/g, "&quot;")}"
+                  aria-label="${(c.name || "لون").replace(/"/g, "&quot;")}"
+                  data-card-color="${item.id}"
+                  data-color-idx="${ci}"></button>
+              `).join("")}
+            </div>
+          ` : ""}
+          ${hasOptions ? `
+            <div class="card-options-row">
+              ${item.options[0].values.slice(0, 4).map((v, vi) => `
+                <button type="button"
+                  class="option-pill-btn ${sel.optionIdxByGroup[0] === vi ? "active" : ""}"
+                  data-card-opt="${item.id}"
+                  data-group-idx="0"
+                  data-val-idx="${vi}">${v.label}</button>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      ` : "";
 
       return `
         <article class="product-card liquid-glass${isOffer ? " is-offer-card" : ""}" data-product-id="${item.id}">
@@ -3615,7 +4425,8 @@
               </span>
             ` : ""}
             <span class="product-ref-badge">${item.ref}</span>
-            <img src="${item.image}" alt="${item.name}">
+            ${imgCount > 1 ? `<span class="product-img-count-badge font-num">${imgCount} صور</span>` : ""}
+            <img src="${displayImg}" alt="${item.name}">
           </div>
           <div class="product-body">
             <h3 class="product-title">${item.name}</h3>
@@ -3623,11 +4434,12 @@
             <div class="product-specs-mini">
               ${miniSpecs.map((s) => `<span class="spec-chip">${s}</span>`).join("")}
             </div>
+            ${variantsHtml}
             <div class="product-footer">
               <div class="product-price-wrap">
                 <span class="product-price-label${isOffer ? " offer-label" : ""}">${isOffer ? "سعر العرض" : "السعر التقريبي"}</span>
                 <div class="product-price-row">
-                  <span class="product-price font-num">${item.price}</span>
+                  <span class="product-price font-num">${displayPrice}</span>
                   ${hasOldPrice ? `<span class="product-old-price font-num">${item.oldPrice}</span>` : ""}
                 </div>
               </div>
@@ -3640,14 +4452,616 @@
       `;
     }
 
+    function handleCardVariantClick(e) {
+      const colorBtn = e.target.closest("[data-card-color]");
+      if (colorBtn) {
+        e.stopPropagation();
+        const pid = colorBtn.dataset.cardColor;
+        const ci = Number(colorBtn.dataset.colorIdx);
+        const item = (state.data.products || []).find((p) => p.id === pid);
+        if (!item || !item.colors || !item.colors[ci]) return;
+        const sel = getProductSelection(item);
+        sel.colorIdx = ci;
+        if (item.colors[ci].imageUrl) sel.activeImage = item.colors[ci].imageUrl;
+        updateProductCardsInDOM(item);
+        return true;
+      }
+      const optBtn = e.target.closest("[data-card-opt]");
+      if (optBtn) {
+        e.stopPropagation();
+        const pid = optBtn.dataset.cardOpt;
+        const gi = Number(optBtn.dataset.groupIdx);
+        const vi = Number(optBtn.dataset.valIdx);
+        const item = (state.data.products || []).find((p) => p.id === pid);
+        if (!item || !item.options || !item.options[gi] || !item.options[gi].values[vi]) return;
+        const sel = getProductSelection(item);
+        sel.optionIdxByGroup[gi] = vi;
+        const val = item.options[gi].values[vi];
+        if (val.imageUrl) sel.activeImage = val.imageUrl;
+        updateProductCardsInDOM(item);
+        return true;
+      }
+      return false;
+    }
+
+    function updateProductCardsInDOM(item) {
+      const sel = getProductSelection(item);
+      const nextImg = sel.activeImage || item.image;
+      const nextPrice = resolveActivePrice(item, sel);
+      document.querySelectorAll(`.product-card[data-product-id="${CSS.escape(item.id)}"]`).forEach((card) => {
+        const imgEl = card.querySelector(".product-media img");
+        if (imgEl && imgEl.getAttribute("src") !== nextImg) {
+          imgEl.classList.add("img-switching");
+          setTimeout(() => {
+            imgEl.src = nextImg;
+            imgEl.classList.remove("img-switching");
+          }, 120);
+        }
+        const priceEl = card.querySelector(".product-price");
+        if (priceEl && nextPrice) priceEl.textContent = nextPrice;
+        card.querySelectorAll("[data-card-color]").forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.colorIdx) === sel.colorIdx);
+        });
+        const lbl = card.querySelector(".card-swatch-label");
+        if (lbl && item.colors && sel.colorIdx >= 0 && item.colors[sel.colorIdx]) {
+          lbl.textContent = `اللون: ${item.colors[sel.colorIdx].name}`;
+        }
+        card.querySelectorAll("[data-card-opt]").forEach((b) => {
+          const gi = Number(b.dataset.groupIdx);
+          const vi = Number(b.dataset.valIdx);
+          b.classList.toggle("active", sel.optionIdxByGroup[gi] === vi);
+        });
+      });
+    }
+
+    /* ==================== DOMAIN FAVICON FALLBACK ==================== */
+    const FALLBACK_DOMAIN_LOGO_URL = "https://lh3.googleusercontent.com/d/1jThM2jvCOSfFggr7nPjZvooL1AlC66o6";
+    (function initDomainFaviconFallback() {
+      const testImg = new Image();
+      testImg.onerror = () => {
+        ["site-favicon", "site-shortcut-icon", "site-apple-icon"].forEach((id) => {
+          const linkEl = document.getElementById(id);
+          if (linkEl) linkEl.setAttribute("href", FALLBACK_DOMAIN_LOGO_URL);
+        });
+      };
+      testImg.src = "./ALFARES-logo.jpg";
+    })();
+
+    /* ==================== WATCHES SEARCH & MULTI-FILTER ENGINE ==================== */
+    const COLOR_KEYWORD_MAP = [
+      { name: "ذهبي", hex: "#D4AF37", keywords: ["ذهبي", "ذهبيه", "ذهبية", "ذهب", "gold", "golden"] },
+      { name: "فضي", hex: "#C8CDD4", keywords: ["فضي", "فضيه", "فضية", "سيلفر", "silver", "ستيل", "ستانلس"] },
+      { name: "أسود", hex: "#1B1B1E", keywords: ["اسود", "أسود", "سوداء", "black", "مطفي"] },
+      { name: "عنابي", hex: "#6E1322", keywords: ["عنابي", "عنابية", "برغندي", "burgundy", "خمرى", "خمري"] },
+      { name: "شامبانيا", hex: "#E6CFA0", keywords: ["شامبانيا", "شمبانيا", "champagne", "بيج", "كريمي"] },
+      { name: "بني / ماهوغني", hex: "#5C3322", keywords: ["بني", "ماهوغني", "إسبريسو", "اسبريسو", "جلد", "brown", "espresso", "mahogany"] },
+      { name: "أزرق", hex: "#1E4C8A", keywords: ["ازرق", "أزرق", "كحلي", "blue", "navy"] },
+      { name: "أخضر", hex: "#1F5B3C", keywords: ["اخضر", "أخضر", "زيتي", "زمردي", "green", "emerald"] },
+      { name: "أبيض", hex: "#F4F4F2", keywords: ["ابيض", "أبيض", "لؤلؤي", "white"] },
+      { name: "روز غولد", hex: "#C88A78", keywords: ["روز", "نحاسي", "rose gold", "rosegold"] },
+      { name: "رمادي", hex: "#6E737B", keywords: ["رمادي", "رصاصي", "تيتانيوم", "grey", "gray"] }
+    ];
+
+    function normalizeSearchText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/پ/g, "ب")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeFilterHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function parseWatchPriceNumber(priceStr) {
+      if (priceStr === null || priceStr === undefined) return NaN;
+      const cleaned = String(priceStr)
+        .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
+        .replace(/,/g, "")
+        .replace(/[^0-9.]/g, "");
+      if (!cleaned) return NaN;
+      const num = parseFloat(cleaned);
+      return Number.isFinite(num) ? num : NaN;
+    }
+
+    function detectCatalogCurrency(products) {
+      for (const p of products || []) {
+        const s = String(p.price || "").trim();
+        if (!s) continue;
+        if (s.includes("$")) return "$";
+        if (s.includes("ل.س") || s.includes("SYP")) return "ل.س";
+        if (s.includes("€")) return "€";
+        if (s.includes("ر.س")) return "ر.س";
+      }
+      return "$";
+    }
+
+    function getProductAllPrices(item) {
+      const nums = [];
+      const base = parseWatchPriceNumber(item && item.price);
+      if (Number.isFinite(base)) nums.push(base);
+      if (item && Array.isArray(item.options)) {
+        item.options.forEach((grp) => {
+          (grp.values || []).forEach((v) => {
+            const vn = parseWatchPriceNumber(v && v.price);
+            if (Number.isFinite(vn)) nums.push(vn);
+          });
+        });
+      }
+      return nums;
+    }
+
+    function getProductColorsList(item) {
+      const result = [];
+      const seen = new Set();
+      if (item && Array.isArray(item.colors) && item.colors.length) {
+        item.colors.forEach((c) => {
+          const name = String((c && c.name) || "").trim();
+          if (!name) return;
+          const key = normalizeSearchText(name);
+          if (!seen.has(key)) {
+            seen.add(key);
+            result.push({ name, hex: (c && c.hex) || "#D4AF37" });
+          }
+        });
+      }
+      const haystack = normalizeSearchText([
+        item && item.name,
+        item && item.nameEn,
+        item && item.description,
+        ...Object.values((item && item.specs) || {})
+      ].join(" "));
+      COLOR_KEYWORD_MAP.forEach((entry) => {
+        const key = normalizeSearchText(entry.name);
+        if (seen.has(key)) return;
+        if (entry.keywords.some((kw) => haystack.includes(normalizeSearchText(kw)))) {
+          seen.add(key);
+          result.push({ name: entry.name, hex: entry.hex });
+        }
+      });
+      return result;
+    }
+
+    function getProductSearchCorpus(item) {
+      const parts = [
+        item.name,
+        item.nameEn,
+        item.ref,
+        item.category,
+        item.price,
+        item.oldPrice,
+        item.offerBadge,
+        item.description,
+        isOfferWatch(item) ? "عرض عروض خصم تخفيض ساعات العروض" : ""
+      ];
+      if (item.specs && typeof item.specs === "object") {
+        Object.entries(item.specs).forEach(([k, v]) => {
+          parts.push(k, v);
+        });
+      }
+      if (Array.isArray(item.colors)) {
+        item.colors.forEach((c) => { if (c && c.name) parts.push(c.name); });
+      }
+      if (Array.isArray(item.options)) {
+        item.options.forEach((g) => {
+          if (g && g.name) parts.push(g.name);
+          (g && g.values || []).forEach((v) => {
+            if (v && v.label) parts.push(v.label);
+            if (v && v.price) parts.push(v.price);
+          });
+        });
+      }
+      getProductColorsList(item).forEach((c) => parts.push(c.name));
+      return normalizeSearchText(parts.join(" "));
+    }
+
+    function getActiveFilterCount() {
+      const f = state.productFilters;
+      let count = 0;
+      count += f.categories.length;
+      if (f.onlyOffers) count += 1;
+      count += f.colors.length;
+      if (String(f.priceMin).trim() !== "" || String(f.priceMax).trim() !== "") count += 1;
+      Object.values(f.specs || {}).forEach((arr) => {
+        if (Array.isArray(arr)) count += arr.length;
+      });
+      return count;
+    }
+
+    function getFilteredProducts() {
+      const all = state.data.products || [];
+      const f = state.productFilters;
+      const qNorm = normalizeSearchText(state.productSearchQuery);
+      const qTerms = qNorm ? qNorm.split(" ").filter(Boolean) : [];
+      const minVal = parseWatchPriceNumber(f.priceMin);
+      const maxVal = parseWatchPriceNumber(f.priceMax);
+      const hasMin = Number.isFinite(minVal);
+      const hasMax = Number.isFinite(maxVal);
+
+      return all.filter((item) => {
+        // 1. Category / Offers filter
+        if (f.categories.length > 0 && f.onlyOffers) {
+          if (!f.categories.includes(item.category) && !isOfferWatch(item)) return false;
+        } else if (f.categories.length > 0) {
+          if (!f.categories.includes(item.category)) return false;
+        } else if (f.onlyOffers) {
+          if (!isOfferWatch(item)) return false;
+        } else if (state.selectedCategory && state.selectedCategory !== "الكل") {
+          if (state.selectedCategory === "ساعات العروض") {
+            if (!isOfferWatch(item)) return false;
+          } else if (item.category !== state.selectedCategory) {
+            return false;
+          }
+        }
+
+        // 2. Budget / Price range filter
+        if (hasMin || hasMax) {
+          const prices = getProductAllPrices(item);
+          if (!prices.length) return false;
+          const matchesBudget = prices.some((p) => {
+            if (hasMin && p < minVal) return false;
+            if (hasMax && p > maxVal) return false;
+            return true;
+          });
+          if (!matchesBudget) return false;
+        }
+
+        // 3. Multi-select Color filter
+        if (f.colors.length > 0) {
+          const itemColorKeys = new Set(getProductColorsList(item).map((c) => normalizeSearchText(c.name)));
+          const matchesColor = f.colors.some((selColor) => itemColorKeys.has(normalizeSearchText(selColor)));
+          if (!matchesColor) return false;
+        }
+
+        // 4. Multi-select Specs & Options filter
+        const specEntries = Object.entries(f.specs || {}).filter(([, vals]) => Array.isArray(vals) && vals.length > 0);
+        for (const [specKey, selectedVals] of specEntries) {
+          const itemVals = [];
+          if (item.specs && item.specs[specKey]) {
+            itemVals.push(String(item.specs[specKey]).trim());
+          }
+          if (Array.isArray(item.options)) {
+            item.options.forEach((g) => {
+              if (g && g.name === specKey) {
+                (g.values || []).forEach((v) => {
+                  if (v && v.label) itemVals.push(String(v.label).trim());
+                });
+              }
+            });
+          }
+          const matchesSpec = selectedVals.some((sv) => itemVals.includes(sv));
+          if (!matchesSpec) return false;
+        }
+
+        // 5. Full-text Search filter
+        if (qTerms.length > 0) {
+          const corpus = getProductSearchCorpus(item);
+          if (!qTerms.every((term) => corpus.includes(term))) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function syncTopCategoryPillsUI() {
+      const filterWrap = document.getElementById("product-filters");
+      if (!filterWrap) return;
+      const f = state.productFilters;
+      const hasMulti = f.categories.length > 0 || f.onlyOffers;
+      filterWrap.querySelectorAll(".filter-pill").forEach((pill) => {
+        const cat = pill.dataset.category;
+        let isActive = false;
+        if (hasMulti) {
+          isActive = (cat === "ساعات العروض" && f.onlyOffers) || f.categories.includes(cat);
+        } else {
+          isActive = cat === state.selectedCategory;
+        }
+        pill.classList.toggle("active", isActive);
+        pill.setAttribute("aria-selected", isActive ? "true" : "false");
+      });
+    }
+
+    function updateFilterBadgeAndBar(filteredCount, totalCount) {
+      const count = getActiveFilterCount();
+      const badge = document.getElementById("product-filter-badge");
+      const openBtn = document.getElementById("product-filter-open-btn");
+      if (badge) {
+        badge.textContent = String(count);
+        badge.classList.toggle("visible", count > 0);
+      }
+      if (openBtn) {
+        openBtn.classList.toggle("has-active", count > 0);
+      }
+
+      const applyBtn = document.getElementById("fm-apply-btn");
+      if (applyBtn) {
+        applyBtn.textContent = `عرض النتائج (${filteredCount} ${filteredCount === 1 ? "ساعة" : "ساعات"})`;
+      }
+
+      const bar = document.getElementById("active-filters-bar");
+      if (!bar) return;
+      const f = state.productFilters;
+      const hasQuery = String(state.productSearchQuery || "").trim() !== "";
+      const hasAny = count > 0 || hasQuery;
+
+      bar.classList.toggle("visible", hasAny);
+      if (!hasAny) {
+        bar.innerHTML = "";
+        return;
+      }
+
+      const currency = detectCatalogCurrency(state.data.products || []);
+      const chips = [];
+      if (hasQuery) {
+        chips.push(`<button type="button" class="active-filter-chip" data-remove-filter="search">بحث: «${escapeFilterHtml(state.productSearchQuery.trim())}» <span aria-hidden="true">×</span></button>`);
+      }
+      f.categories.forEach((cat) => {
+        chips.push(`<button type="button" class="active-filter-chip" data-remove-filter="category" data-val="${escapeFilterHtml(cat)}">الصنف: ${escapeFilterHtml(cat)} <span aria-hidden="true">×</span></button>`);
+      });
+      if (f.onlyOffers) {
+        chips.push(`<button type="button" class="active-filter-chip" data-remove-filter="offers">✦ ساعات العروض <span aria-hidden="true">×</span></button>`);
+      }
+      if (String(f.priceMin).trim() !== "" || String(f.priceMax).trim() !== "") {
+        const minTxt = String(f.priceMin).trim() !== "" ? `${currency}${f.priceMin}` : "أي سعر";
+        const maxTxt = String(f.priceMax).trim() !== "" ? `${currency}${f.priceMax}` : "بدون حد";
+        chips.push(`<button type="button" class="active-filter-chip" data-remove-filter="price">الميزانية: ${escapeFilterHtml(minTxt)} — ${escapeFilterHtml(maxTxt)} <span aria-hidden="true">×</span></button>`);
+      }
+      f.colors.forEach((col) => {
+        chips.push(`<button type="button" class="active-filter-chip" data-remove-filter="color" data-val="${escapeFilterHtml(col)}">اللون: ${escapeFilterHtml(col)} <span aria-hidden="true">×</span></button>`);
+      });
+      Object.entries(f.specs || {}).forEach(([k, vals]) => {
+        (vals || []).forEach((v) => {
+          chips.push(`<button type="button" class="active-filter-chip" data-remove-filter="spec" data-key="${escapeFilterHtml(k)}" data-val="${escapeFilterHtml(v)}">${escapeFilterHtml(k)}: ${escapeFilterHtml(v)} <span aria-hidden="true">×</span></button>`);
+        });
+      });
+
+      bar.innerHTML = `
+        <span class="active-results-count">النتائج: ${filteredCount} من أصل ${totalCount}</span>
+        ${chips.join("")}
+        <button type="button" class="active-filter-clear-all" data-remove-filter="all">مسح الكل</button>
+      `;
+    }
+
+    function resetAllProductFilters() {
+      state.selectedCategory = "الكل";
+      state.productSearchQuery = "";
+      state.productFilters = {
+        categories: [],
+        onlyOffers: false,
+        colors: [],
+        priceMin: "",
+        priceMax: "",
+        specs: {}
+      };
+      const searchInput = document.getElementById("product-search-input");
+      const clearBtn = document.getElementById("product-search-clear");
+      if (searchInput) searchInput.value = "";
+      if (clearBtn) clearBtn.classList.remove("visible");
+      syncTopCategoryPillsUI();
+      renderProducts();
+      if (document.getElementById("filter-modal").classList.contains("open")) {
+        renderFilterModalContent();
+      }
+    }
+
+    function renderFilterModalContent() {
+      const wrap = document.getElementById("fm-sections");
+      if (!wrap) return;
+      const all = state.data.products || [];
+      const f = state.productFilters;
+      const cats = getStoreCategories();
+      const currency = detectCatalogCurrency(all);
+
+      // Compute price range across catalog
+      const allPrices = all.flatMap((p) => getProductAllPrices(p));
+      const minCatalog = allPrices.length ? Math.floor(Math.min(...allPrices)) : 0;
+      const maxCatalog = allPrices.length ? Math.ceil(Math.max(...allPrices)) : 0;
+
+      // Dynamic budget presets
+      const budgetPresets = [];
+      if (allPrices.length >= 2 && maxCatalog > minCatalog) {
+        const span = maxCatalog - minCatalog;
+        const t1 = Math.round(minCatalog + span * 0.35);
+        const t2 = Math.round(minCatalog + span * 0.7);
+        budgetPresets.push(
+          { label: `حتى ${currency}${t1}`, min: "", max: String(t1) },
+          { label: `${currency}${t1} — ${currency}${t2}`, min: String(t1), max: String(t2) },
+          { label: `أكثر من ${currency}${t2}`, min: String(t2), max: "" }
+        );
+      }
+
+      // Dynamic color catalog
+      const colorMap = new Map();
+      all.forEach((p) => {
+        getProductColorsList(p).forEach((c) => {
+          const k = normalizeSearchText(c.name);
+          if (!colorMap.has(k)) colorMap.set(k, c);
+        });
+      });
+      const colorOptions = Array.from(colorMap.values());
+
+      // Dynamic specs & options catalog
+      const specsMap = new Map();
+      all.forEach((p) => {
+        if (p.specs && typeof p.specs === "object") {
+          Object.entries(p.specs).forEach(([k, v]) => {
+            const key = String(k || "").trim();
+            const val = String(v || "").trim();
+            if (!key || !val) return;
+            if (!specsMap.has(key)) specsMap.set(key, new Set());
+            specsMap.get(key).add(val);
+          });
+        }
+        if (Array.isArray(p.options)) {
+          p.options.forEach((g) => {
+            const key = String((g && g.name) || "").trim();
+            if (!key) return;
+            if (!specsMap.has(key)) specsMap.set(key, new Set());
+            (g.values || []).forEach((v) => {
+              const val = String((v && v.label) || "").trim();
+              if (val) specsMap.get(key).add(val);
+            });
+          });
+        }
+      });
+
+      const sectionsHtml = [];
+
+      // Section 1: Categories (multi-select)
+      sectionsHtml.push(`
+        <div class="fm-group">
+          <div class="fm-group-head">
+            <h4 class="fm-group-title">الصنف / التصنيف</h4>
+            <span class="fm-group-hint">يمكنك اختيار أكثر من تصنيف</span>
+          </div>
+          <div class="fm-chips">
+            ${cats.map((cat) => `
+              <button type="button" class="fm-chip ${f.categories.includes(cat) ? "selected" : ""}" data-fm-cat="${escapeFilterHtml(cat)}">${escapeFilterHtml(cat)}</button>
+            `).join("")}
+            <button type="button" class="fm-chip ${f.onlyOffers ? "selected" : ""}" data-fm-offers="1">✦ ساعات العروض</button>
+          </div>
+        </div>
+      `);
+
+      // Section 2: Budget / Price Range
+      sectionsHtml.push(`
+        <div class="fm-group">
+          <div class="fm-group-head">
+            <h4 class="fm-group-title">اختيار الميزانية (السعر)</h4>
+            ${allPrices.length ? `<span class="fm-group-hint">المتوفر: ${currency}${minCatalog} — ${currency}${maxCatalog}</span>` : ""}
+          </div>
+          <div class="fm-budget-grid">
+            <div class="fm-field">
+              <label for="fm-price-min">المبلغ الابتدائي (من)</label>
+              <div class="fm-input-box">
+                <span class="fm-currency-tag">${escapeFilterHtml(currency)}</span>
+                <input id="fm-price-min" type="number" min="0" step="any" inputmode="decimal" placeholder="${allPrices.length ? minCatalog : "0"}" value="${escapeFilterHtml(f.priceMin)}">
+              </div>
+            </div>
+            <div class="fm-field">
+              <label for="fm-price-max">المبلغ النهائي (إلى)</label>
+              <div class="fm-input-box">
+                <span class="fm-currency-tag">${escapeFilterHtml(currency)}</span>
+                <input id="fm-price-max" type="number" min="0" step="any" inputmode="decimal" placeholder="${allPrices.length ? maxCatalog : "500"}" value="${escapeFilterHtml(f.priceMax)}">
+              </div>
+            </div>
+          </div>
+          ${budgetPresets.length ? `
+            <div class="fm-chips">
+              ${budgetPresets.map((bp) => {
+                const isSel = String(f.priceMin) === bp.min && String(f.priceMax) === bp.max;
+                return `<button type="button" class="fm-chip ${isSel ? "selected" : ""}" data-fm-budget-min="${escapeFilterHtml(bp.min)}" data-fm-budget-max="${escapeFilterHtml(bp.max)}">${escapeFilterHtml(bp.label)}</button>`;
+              }).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `);
+
+      // Section 3: Colors (multi-select)
+      if (colorOptions.length) {
+        sectionsHtml.push(`
+          <div class="fm-group">
+            <div class="fm-group-head">
+              <h4 class="fm-group-title">اللون</h4>
+              <span class="fm-group-hint">يمكنك اختيار أكثر من لون</span>
+            </div>
+            <div class="fm-chips">
+              ${colorOptions.map((col) => {
+                const isSel = f.colors.includes(col.name);
+                return `
+                  <button type="button" class="fm-chip ${isSel ? "selected" : ""}" data-fm-color="${escapeFilterHtml(col.name)}">
+                    <span class="fm-color-dot" style="background:${escapeFilterHtml(col.hex)};"></span>
+                    <span>${escapeFilterHtml(col.name)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `);
+      }
+
+      // Section 4+: Dynamic Specifications (multi-select per spec)
+      Array.from(specsMap.entries()).forEach(([specKey, valSet]) => {
+        const vals = Array.from(valSet);
+        if (vals.length < 2) return;
+        const selectedForKey = (f.specs && f.specs[specKey]) || [];
+        sectionsHtml.push(`
+          <div class="fm-group">
+            <div class="fm-group-head">
+              <h4 class="fm-group-title">${escapeFilterHtml(specKey)}</h4>
+              <span class="fm-group-hint">تحديد متعدد</span>
+            </div>
+            <div class="fm-chips">
+              ${vals.map((val) => `
+                <button type="button" class="fm-chip ${selectedForKey.includes(val) ? "selected" : ""}" data-fm-spec-key="${escapeFilterHtml(specKey)}" data-fm-spec-val="${escapeFilterHtml(val)}">${escapeFilterHtml(val)}</button>
+              `).join("")}
+            </div>
+          </div>
+        `);
+      });
+
+      wrap.innerHTML = sectionsHtml.join("");
+
+      // Bind live price inputs inside modal
+      const minInput = document.getElementById("fm-price-min");
+      const maxInput = document.getElementById("fm-price-max");
+      const onPriceInput = () => {
+        state.productFilters.priceMin = minInput ? minInput.value.trim() : "";
+        state.productFilters.priceMax = maxInput ? maxInput.value.trim() : "";
+        wrap.querySelectorAll("[data-fm-budget-min]").forEach((btn) => {
+          const isSel = btn.dataset.fmBudgetMin === state.productFilters.priceMin && btn.dataset.fmBudgetMax === state.productFilters.priceMax;
+          btn.classList.toggle("selected", isSel);
+        });
+        renderProducts();
+      };
+      if (minInput) minInput.addEventListener("input", onPriceInput);
+      if (maxInput) maxInput.addEventListener("input", onPriceInput);
+
+      updateFilterBadgeAndBar(getFilteredProducts().length, all.length);
+    }
+
+    function openFilterModal() {
+      // Sync single top-bar category selection into modal categories on open if modal categories are empty
+      if (state.productFilters.categories.length === 0 && !state.productFilters.onlyOffers && state.selectedCategory && state.selectedCategory !== "الكل") {
+        if (state.selectedCategory === "ساعات العروض") {
+          state.productFilters.onlyOffers = true;
+        } else {
+          state.productFilters.categories = [state.selectedCategory];
+        }
+      }
+      renderFilterModalContent();
+      document.getElementById("filter-modal").classList.add("open");
+      document.body.classList.add("modal-open");
+    }
+
     function renderProducts() {
       const grid = document.getElementById("products-grid");
       const all = state.data.products || [];
-      const filtered = state.selectedCategory === "الكل"
-        ? all
-        : state.selectedCategory === "ساعات العروض"
-          ? all.filter((p) => isOfferWatch(p))
-          : all.filter((p) => p.category === state.selectedCategory);
+      const filtered = getFilteredProducts();
+
+      updateFilterBadgeAndBar(filtered.length, all.length);
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="products-empty-state liquid-glass">
+            <div class="glass-refract-layer"></div>
+            <h3>لا توجد ساعات مطابقة لبحثك حالياً</h3>
+            <p>جرّب تعديل كلمات البحث أو توسيع نطاق الميزانية والمواصفات المختارة لاستعراض بقية ساعات الفارس.</p>
+            <button type="button" class="products-search-btn" data-reset-products-filters="1">عرض جميع الساعات</button>
+          </div>
+        `;
+        bindGlassPointerEffects(grid);
+        return;
+      }
 
       grid.innerHTML = filtered.map((item) => renderProductCardHtml(item)).join("");
       bindGlassPointerEffects(grid);
@@ -3671,6 +5085,8 @@
     function buildWatchOrderMessage(item) {
       const s = getActiveSettings();
       const brandAr = String(s.brandNameAr || s.brand_name_ar || "شركة الفارس").trim();
+      const sel = getProductSelection(item);
+      const activePrice = resolveActivePrice(item, sel);
       const lines = [
         `مرحباً ${brandAr}، أرغب بطلب أو الاستفسار عن الساعة التالية:`,
         `• اسم الساعة: ${item.name || ""}${item.nameEn ? ` (${item.nameEn})` : ""}`
@@ -3678,16 +5094,27 @@
       if (item.ref) {
         lines.push(`• رمز الموديل: ${item.ref}`);
       }
+      if (item.colors && sel.colorIdx >= 0 && item.colors[sel.colorIdx] && item.colors[sel.colorIdx].name) {
+        lines.push(`• اللون المختار: ${item.colors[sel.colorIdx].name}`);
+      }
+      if (item.options && item.options.length) {
+        item.options.forEach((grp, gi) => {
+          const vi = sel.optionIdxByGroup[gi];
+          if (vi !== undefined && grp.values[vi]) {
+            lines.push(`• ${grp.name}: ${grp.values[vi].label}`);
+          }
+        });
+      }
       if (isOfferWatch(item)) {
         lines.push(`• العرض: ${getOfferBadgeText(item)}`);
         if (item.oldPrice) {
           lines.push(`• السعر قبل الخصم: ${item.oldPrice}`);
         }
-        if (item.price) {
-          lines.push(`• سعر العرض: ${item.price}`);
+        if (activePrice) {
+          lines.push(`• سعر العرض: ${activePrice}`);
         }
-      } else if (item.price) {
-        lines.push(`• السعر: ${item.price}`);
+      } else if (activePrice) {
+        lines.push(`• السعر: ${activePrice}`);
       }
       lines.push(`• رابط الصفحة: ${window.location.href}`);
       return lines.join("\n");
@@ -3756,15 +5183,56 @@
       const item = (state.data.products || []).find((p) => p.id === productId);
       if (!item) return;
 
+      const sel = getProductSelection(item);
+      const gallery = (item.images && item.images.length) ? item.images : (item.image ? [{ url: item.image, label: "" }] : []);
+      const currentImg = sel.activeImage || item.image || (gallery[0] && gallery[0].url) || "";
+      const currentPrice = resolveActivePrice(item, sel);
+
       const specsHtml = Object.entries(item.specs || {}).map(([k, v]) => `
         <li><span>${k}</span><span class="font-num">${v}</span></li>
       `).join("");
 
+      const thumbsHtml = gallery.length > 1 ? `
+        <div class="modal-thumbs-row" id="pm-thumbs">
+          ${gallery.map((im, i) => `
+            <button type="button" class="modal-thumb-btn ${im.url === currentImg ? "active" : ""}" data-pm-thumb="${im.url.replace(/"/g, "&quot;")}" title="${(im.label || `صورة ${i + 1}`).replace(/"/g, "&quot;")}">
+              <img src="${im.url}" alt="${im.label || item.name}">
+            </button>
+          `).join("")}
+        </div>
+      ` : "";
+
+      const colorsHtml = (item.colors && item.colors.length) ? `
+        <div class="modal-variant-block">
+          <div class="modal-variant-title">اللون: <span id="pm-color-name">${sel.colorIdx >= 0 && item.colors[sel.colorIdx] ? item.colors[sel.colorIdx].name : "اختر اللون"}</span></div>
+          <div class="modal-swatches-list" id="pm-colors-list">
+            ${item.colors.map((c, ci) => `
+              <button type="button" class="modal-color-chip ${sel.colorIdx === ci ? "active" : ""}" data-pm-color="${ci}">
+                <span class="modal-color-dot" style="background:${c.hex || "#1a1a1a"};"></span>
+                <span>${c.name || `لون ${ci + 1}`}</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      const optionsHtml = (item.options && item.options.length) ? item.options.map((grp, gi) => `
+        <div class="modal-variant-block">
+          <div class="modal-variant-title">${grp.name}: <span data-pm-opt-val="${gi}">${sel.optionIdxByGroup[gi] !== undefined && grp.values[sel.optionIdxByGroup[gi]] ? grp.values[sel.optionIdxByGroup[gi]].label : "اختر"}</span></div>
+          <div class="card-options-row">
+            ${grp.values.map((v, vi) => `
+              <button type="button" class="option-pill-btn ${sel.optionIdxByGroup[gi] === vi ? "active" : ""}" data-pm-opt-g="${gi}" data-pm-opt-v="${vi}">${v.label}</button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("") : "";
+
       const content = document.getElementById("pm-content");
       content.innerHTML = `
         <div class="modal-product-grid">
-          <div>
-            <img class="modal-product-img" src="${item.image}" alt="${item.name}">
+          <div class="modal-gallery-wrap">
+            <img id="pm-main-img" class="modal-product-img" src="${currentImg}" alt="${item.name}">
+            ${thumbsHtml}
           </div>
           <div>
             <div class="modal-badges-row">
@@ -3774,10 +5242,12 @@
             <h3 id="pm-title" class="product-title" style="font-size:1.55rem;margin-bottom:4px;">${item.name}</h3>
             <div class="product-subtitle-en" style="margin-bottom:12px;">${item.nameEn}</div>
             <div class="modal-price-row">
-              <div class="product-price font-num" style="font-size:1.6rem;">${item.price}</div>
+              <div id="pm-price" class="product-price font-num" style="font-size:1.6rem;">${currentPrice}</div>
               ${item.oldPrice ? `<div class="modal-old-price font-num">${item.oldPrice}</div>` : ""}
             </div>
             <p style="color:var(--text-champagne);font-size:0.93rem;line-height:1.85;">${item.description}</p>
+            ${colorsHtml}
+            ${optionsHtml}
             <ul class="modal-specs-list">${specsHtml}</ul>
             <div class="modal-order-actions">
               <button type="button" id="pm-order-whatsapp" class="btn-gold btn-order-whatsapp">
@@ -3798,6 +5268,57 @@
           </div>
         </div>
       `;
+
+      function setModalImage(url) {
+        if (!url) return;
+        const mainImgEl = document.getElementById("pm-main-img");
+        if (mainImgEl) mainImgEl.src = url;
+        sel.activeImage = url;
+        content.querySelectorAll("[data-pm-thumb]").forEach((t) => {
+          t.classList.toggle("active", t.dataset.pmThumb === url);
+        });
+        updateProductCardsInDOM(item);
+      }
+
+      content.querySelectorAll("[data-pm-thumb]").forEach((btn) => {
+        btn.addEventListener("click", () => setModalImage(btn.dataset.pmThumb));
+      });
+
+      content.querySelectorAll("[data-pm-color]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ci = Number(btn.dataset.pmColor);
+          sel.colorIdx = ci;
+          content.querySelectorAll("[data-pm-color]").forEach((b) => b.classList.toggle("active", Number(b.dataset.pmColor) === ci));
+          const lbl = document.getElementById("pm-color-name");
+          if (lbl && item.colors[ci]) lbl.textContent = item.colors[ci].name;
+          if (item.colors[ci] && item.colors[ci].imageUrl) {
+            setModalImage(item.colors[ci].imageUrl);
+          } else {
+            updateProductCardsInDOM(item);
+          }
+        });
+      });
+
+      content.querySelectorAll("[data-pm-opt-g]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const gi = Number(btn.dataset.pmOptG);
+          const vi = Number(btn.dataset.pmOptV);
+          sel.optionIdxByGroup[gi] = vi;
+          content.querySelectorAll(`[data-pm-opt-g="${gi}"]`).forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.pmOptV) === vi);
+          });
+          const valObj = item.options[gi] && item.options[gi].values[vi];
+          const valLbl = content.querySelector(`[data-pm-opt-val="${gi}"]`);
+          if (valLbl && valObj) valLbl.textContent = valObj.label;
+          const priceEl = document.getElementById("pm-price");
+          if (priceEl) priceEl.textContent = resolveActivePrice(item, sel);
+          if (valObj && valObj.imageUrl) {
+            setModalImage(valObj.imageUrl);
+          } else {
+            updateProductCardsInDOM(item);
+          }
+        });
+      });
 
       const waBtn = document.getElementById("pm-order-whatsapp");
       const igBtn = document.getElementById("pm-order-instagram");
@@ -3867,6 +5388,8 @@
     function closeModals() {
       document.getElementById("product-modal").classList.remove("open");
       document.getElementById("news-modal").classList.remove("open");
+      const filterModal = document.getElementById("filter-modal");
+      if (filterModal) filterModal.classList.remove("open");
       document.body.classList.remove("modal-open");
     }
 
@@ -4026,6 +5549,7 @@
     }
 
     function renderAll() {
+      renderCategoryFilters();
       renderProducts();
       renderOffers();
       renderNews();
@@ -4064,16 +5588,205 @@
       filterWrap.addEventListener("click", (e) => {
         const btn = e.target.closest(".filter-pill");
         if (!btn) return;
-        state.selectedCategory = btn.dataset.category;
-        filterWrap.querySelectorAll(".filter-pill").forEach((pill) => {
-          const isActive = pill === btn;
-          pill.classList.toggle("active", isActive);
-          pill.setAttribute("aria-selected", isActive ? "true" : "false");
-        });
+        const cat = btn.dataset.category;
+        state.selectedCategory = cat;
+        if (cat === "الكل") {
+          state.productFilters.categories = [];
+          state.productFilters.onlyOffers = false;
+        } else if (cat === "ساعات العروض") {
+          state.productFilters.categories = [];
+          state.productFilters.onlyOffers = true;
+        } else {
+          state.productFilters.categories = [cat];
+          state.productFilters.onlyOffers = false;
+        }
+        syncTopCategoryPillsUI();
         renderProducts();
       });
 
+      const prodSearchInput = document.getElementById("product-search-input");
+      const prodSearchBtn = document.getElementById("product-search-btn");
+      const prodSearchClear = document.getElementById("product-search-clear");
+      const runProductSearch = (scrollToGrid = false) => {
+        state.productSearchQuery = prodSearchInput ? prodSearchInput.value : "";
+        if (prodSearchClear) {
+          prodSearchClear.classList.toggle("visible", state.productSearchQuery.trim() !== "");
+        }
+        renderProducts();
+        if (scrollToGrid) {
+          const grid = document.getElementById("products-grid");
+          if (grid) grid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      };
+      if (prodSearchInput) {
+        prodSearchInput.addEventListener("input", () => runProductSearch(false));
+        prodSearchInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            runProductSearch(true);
+          }
+        });
+      }
+      if (prodSearchBtn) {
+        prodSearchBtn.addEventListener("click", () => {
+          if (prodSearchInput && prodSearchInput.value.trim() === "") {
+            prodSearchInput.focus();
+          }
+          runProductSearch(true);
+        });
+      }
+      if (prodSearchClear) {
+        prodSearchClear.addEventListener("click", () => {
+          if (prodSearchInput) {
+            prodSearchInput.value = "";
+            prodSearchInput.focus();
+          }
+          runProductSearch(false);
+        });
+      }
+
+      const openFilterBtn = document.getElementById("product-filter-open-btn");
+      if (openFilterBtn) openFilterBtn.addEventListener("click", openFilterModal);
+
+      const fmClose = document.getElementById("fm-close");
+      const fmApply = document.getElementById("fm-apply-btn");
+      const fmReset = document.getElementById("fm-reset-btn");
+      const fmBackdrop = document.getElementById("filter-modal");
+      const fmSections = document.getElementById("fm-sections");
+      if (fmClose) fmClose.addEventListener("click", closeModals);
+      if (fmApply) fmApply.addEventListener("click", () => {
+        renderProducts();
+        closeModals();
+        const grid = document.getElementById("products-grid");
+        if (grid) grid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      if (fmReset) fmReset.addEventListener("click", resetAllProductFilters);
+      if (fmBackdrop) {
+        fmBackdrop.addEventListener("click", (e) => {
+          if (e.target.id === "filter-modal") closeModals();
+        });
+      }
+      if (fmSections) {
+        fmSections.addEventListener("click", (e) => {
+          const catBtn = e.target.closest("[data-fm-cat]");
+          if (catBtn) {
+            const cat = catBtn.dataset.fmCat;
+            const list = state.productFilters.categories;
+            const idx = list.indexOf(cat);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(cat);
+            state.selectedCategory = list.length === 1 && !state.productFilters.onlyOffers ? list[0] : "الكل";
+            catBtn.classList.toggle("selected", list.includes(cat));
+            syncTopCategoryPillsUI();
+            renderProducts();
+            return;
+          }
+          const offersBtn = e.target.closest("[data-fm-offers]");
+          if (offersBtn) {
+            state.productFilters.onlyOffers = !state.productFilters.onlyOffers;
+            if (state.productFilters.onlyOffers && state.productFilters.categories.length === 0) {
+              state.selectedCategory = "ساعات العروض";
+            } else if (!state.productFilters.onlyOffers && state.productFilters.categories.length === 0) {
+              state.selectedCategory = "الكل";
+            }
+            offersBtn.classList.toggle("selected", state.productFilters.onlyOffers);
+            syncTopCategoryPillsUI();
+            renderProducts();
+            return;
+          }
+          const budgetBtn = e.target.closest("[data-fm-budget-min]");
+          if (budgetBtn) {
+            const bMin = budgetBtn.dataset.fmBudgetMin;
+            const bMax = budgetBtn.dataset.fmBudgetMax;
+            const already = state.productFilters.priceMin === bMin && state.productFilters.priceMax === bMax;
+            state.productFilters.priceMin = already ? "" : bMin;
+            state.productFilters.priceMax = already ? "" : bMax;
+            const minIn = document.getElementById("fm-price-min");
+            const maxIn = document.getElementById("fm-price-max");
+            if (minIn) minIn.value = state.productFilters.priceMin;
+            if (maxIn) maxIn.value = state.productFilters.priceMax;
+            fmSections.querySelectorAll("[data-fm-budget-min]").forEach((b) => {
+              const isSel = b.dataset.fmBudgetMin === state.productFilters.priceMin && b.dataset.fmBudgetMax === state.productFilters.priceMax;
+              b.classList.toggle("selected", isSel);
+            });
+            renderProducts();
+            return;
+          }
+          const colorBtn = e.target.closest("[data-fm-color]");
+          if (colorBtn) {
+            const col = colorBtn.dataset.fmColor;
+            const list = state.productFilters.colors;
+            const idx = list.indexOf(col);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(col);
+            colorBtn.classList.toggle("selected", list.includes(col));
+            renderProducts();
+            return;
+          }
+          const specBtn = e.target.closest("[data-fm-spec-key]");
+          if (specBtn) {
+            const sk = specBtn.dataset.fmSpecKey;
+            const sv = specBtn.dataset.fmSpecVal;
+            if (!state.productFilters.specs[sk]) state.productFilters.specs[sk] = [];
+            const list = state.productFilters.specs[sk];
+            const idx = list.indexOf(sv);
+            if (idx >= 0) list.splice(idx, 1);
+            else list.push(sv);
+            if (!list.length) delete state.productFilters.specs[sk];
+            specBtn.classList.toggle("selected", list.includes(sv));
+            renderProducts();
+          }
+        });
+      }
+
+      const activeBar = document.getElementById("active-filters-bar");
+      if (activeBar) {
+        activeBar.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-remove-filter]");
+          if (!btn) return;
+          const kind = btn.dataset.removeFilter;
+          if (kind === "all") {
+            resetAllProductFilters();
+            return;
+          }
+          if (kind === "search") {
+            state.productSearchQuery = "";
+            if (prodSearchInput) prodSearchInput.value = "";
+            if (prodSearchClear) prodSearchClear.classList.remove("visible");
+          } else if (kind === "category") {
+            const val = btn.dataset.val;
+            state.productFilters.categories = state.productFilters.categories.filter((c) => c !== val);
+            if (!state.productFilters.categories.length && !state.productFilters.onlyOffers) {
+              state.selectedCategory = "الكل";
+            }
+          } else if (kind === "offers") {
+            state.productFilters.onlyOffers = false;
+            if (!state.productFilters.categories.length) state.selectedCategory = "الكل";
+          } else if (kind === "price") {
+            state.productFilters.priceMin = "";
+            state.productFilters.priceMax = "";
+          } else if (kind === "color") {
+            const val = btn.dataset.val;
+            state.productFilters.colors = state.productFilters.colors.filter((c) => c !== val);
+          } else if (kind === "spec") {
+            const k = btn.dataset.key;
+            const v = btn.dataset.val;
+            if (state.productFilters.specs[k]) {
+              state.productFilters.specs[k] = state.productFilters.specs[k].filter((x) => x !== v);
+              if (!state.productFilters.specs[k].length) delete state.productFilters.specs[k];
+            }
+          }
+          syncTopCategoryPillsUI();
+          renderProducts();
+        });
+      }
+
       document.getElementById("products-grid").addEventListener("click", (e) => {
+        if (e.target.closest("[data-reset-products-filters]")) {
+          resetAllProductFilters();
+          return;
+        }
+        if (handleCardVariantClick(e)) return;
         const trigger = e.target.closest("[data-open-product]");
         if (trigger) openProductModal(trigger.dataset.openProduct);
       });
@@ -4081,6 +5794,7 @@
       const offersGrid = document.getElementById("offers-grid");
       if (offersGrid) {
         offersGrid.addEventListener("click", (e) => {
+          if (handleCardVariantClick(e)) return;
           const trigger = e.target.closest("[data-open-product]");
           if (trigger) openProductModal(trigger.dataset.openProduct);
         });
