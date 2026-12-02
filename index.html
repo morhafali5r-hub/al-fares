@@ -251,9 +251,9 @@
     }
 
     .font-num {
-      font-family: var(--font-num);
-      font-variant-numeric: lining-nums;
-      letter-spacing: 0.03em;
+      font-family: 'Gali', var(--font-num), 'Cairo', sans-serif !important;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: 0.02em;
     }
 
     .gold-text {
@@ -433,25 +433,51 @@
       margin-bottom: 24px;
     }
 
-    /* Horology Trivia / Tips Box (Gali Font, 10s interval) */
+    /* Horology Trivia / Tips Box (Gali Font — prominently shown while loading images & audio) */
+    .splash-loading-stage {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+      transition:
+        grid-template-rows 0.65s var(--ease-luxury),
+        opacity 0.5s var(--ease-luxury),
+        transform 0.55s var(--ease-luxury);
+    }
+
+    .splash-loading-stage-inner {
+      overflow: hidden;
+    }
+
+    #splash-curtain.is-ready .splash-loading-stage {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+    }
+
     .splash-trivia-box {
       position: relative;
-      margin: 0 auto 26px;
-      padding: 18px 22px;
+      margin: 0 auto 22px;
+      padding: 18px 22px 16px;
       border-radius: 18px;
-      background: rgba(15, 2, 4, 0.42);
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      min-height: 108px;
+      background: linear-gradient(155deg, rgba(212, 175, 55, 0.07), rgba(15, 2, 4, 0.48));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 30px rgba(0, 0, 0, 0.28);
+      min-height: 112px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       cursor: pointer;
-      transition: border-color 0.3s ease;
+      transition: border-color 0.3s ease, transform 0.25s var(--ease-luxury);
     }
 
     .splash-trivia-box:hover {
-      border-color: rgba(212, 175, 55, 0.45);
+      border-color: rgba(243, 229, 171, 0.52);
+    }
+
+    .splash-trivia-box:active {
+      transform: scale(0.99);
     }
 
     .splash-trivia-label {
@@ -462,19 +488,57 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 7px;
+    }
+
+    .splash-trivia-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-light);
+      box-shadow: 0 0 10px rgba(243, 229, 171, 0.85);
+      animation: triviaPulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes triviaPulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.15); }
     }
 
     .splash-trivia-text {
       font-family: var(--font-body);
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       line-height: 1.85;
       color: var(--text-champagne);
-      transition: opacity 0.55s ease;
+      transition: opacity 0.45s ease;
     }
 
     .splash-trivia-text.fading {
       opacity: 0;
+    }
+
+    .splash-trivia-hint {
+      margin-top: 8px;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      color: rgba(232, 213, 181, 0.52);
+    }
+
+    .splash-ready-note {
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      color: var(--text-champagne);
+      opacity: 0;
+      max-height: 0;
+      overflow: hidden;
+      margin-bottom: 0;
+      transition: opacity 0.55s var(--ease-luxury) 0.15s, max-height 0.55s var(--ease-luxury), margin-bottom 0.55s var(--ease-luxury);
+    }
+
+    #splash-curtain.is-ready .splash-ready-note {
+      opacity: 0.88;
+      max-height: 44px;
+      margin-bottom: 20px;
     }
 
     /* Asset Preloader Progress Bar */
@@ -2795,17 +2859,29 @@
     }
 
     .fm-apply-btn {
-      flex: 1 1 220px;
-      padding: 13px 24px;
+      flex: 1 1 auto;
+      min-width: 190px;
+      min-height: 46px;
+      padding: 12px 24px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--gold-light);
       background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary), var(--gold-light));
       color: #160306;
       font-family: var(--font-sub);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      line-height: 1.3;
       transition: transform 0.25s var(--ease-luxury), box-shadow 0.25s ease;
+    }
+
+    .fm-apply-btn .font-num {
+      font-family: 'Gali', var(--font-num), 'Cairo', sans-serif !important;
+      font-weight: 700;
     }
 
     .fm-apply-btn:hover {
@@ -2937,8 +3013,44 @@
         grid-template-columns: 1fr;
       }
       .fm-footer {
-        flex-direction: column-reverse;
-        align-items: stretch;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding-top: 14px;
+      }
+      .fm-apply-btn {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 44px;
+        height: auto;
+        padding: 11px 16px;
+        font-size: 0.88rem;
+        white-space: nowrap;
+      }
+      .fm-reset-btn {
+        flex: 0 0 auto;
+        min-height: 44px;
+        height: auto;
+        padding: 11px 14px;
+        font-size: 0.84rem;
+        white-space: nowrap;
+      }
+      .fm-header {
+        padding-bottom: 14px;
+        margin-bottom: 16px;
+        padding-left: 38px;
+      }
+      .fm-title {
+        font-size: 1.14rem;
+      }
+      .fm-sections {
+        max-height: 54vh;
+        gap: 14px;
+      }
+      .fm-group {
+        padding: 14px;
       }
     }
 
@@ -2952,6 +3064,338 @@
         font-size: 0.8rem;
         gap: 5px;
       }
+      .fm-footer {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 9px;
+      }
+      .fm-apply-btn,
+      .fm-reset-btn {
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+        min-height: 44px;
+        padding: 11px 16px;
+      }
+    }
+
+    /* ==================== COLLAPSIBLE SHIPPING DIRECTORY ACCORDION ==================== */
+    .shipping-accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 26px;
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.085) 0%, rgba(43, 6, 12, 0.42) 48%, rgba(15, 2, 4, 0.62) 100%);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      box-shadow: var(--glass-bevel), 0 16px 40px rgba(0, 0, 0, 0.38);
+      color: var(--text-white);
+      cursor: pointer;
+      text-align: right;
+      transition: border-color 0.3s var(--ease-luxury), transform 0.25s var(--ease-luxury), box-shadow 0.3s ease;
+    }
+
+    .shipping-accordion-trigger:hover {
+      border-color: var(--gold-light);
+      box-shadow: var(--glass-bevel), 0 18px 46px rgba(212, 175, 55, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .shipping-accordion-trigger:active {
+      transform: scale(0.992);
+    }
+
+    .shipping-accordion-trigger[aria-expanded="true"] {
+      border-color: rgba(243, 229, 171, 0.56);
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.14) 0%, rgba(43, 6, 12, 0.52) 52%, rgba(15, 2, 4, 0.68) 100%);
+    }
+
+    .shipping-trigger-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .shipping-trigger-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, rgba(212, 175, 55, 0.22), rgba(43, 6, 12, 0.58));
+      border: 1px solid rgba(212, 175, 55, 0.36);
+      color: var(--gold-light);
+    }
+
+    .shipping-trigger-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .shipping-trigger-title {
+      font-family: var(--font-sub);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      line-height: 1.35;
+    }
+
+    .shipping-trigger-sub {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      color: var(--text-champagne);
+      opacity: 0.82;
+    }
+
+    .shipping-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .shipping-trigger-pill {
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: var(--gold-light);
+      font-family: var(--font-sub);
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .shipping-trigger-chevron {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      background: rgba(15, 2, 4, 0.48);
+      color: var(--gold-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.42s var(--ease-luxury), background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .shipping-accordion-trigger[aria-expanded="true"] .shipping-trigger-chevron {
+      transform: rotate(180deg);
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold-primary));
+      color: #160306;
+      border-color: var(--gold-light);
+    }
+
+    .shipping-collapsible-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition:
+        grid-template-rows 0.52s var(--ease-luxury),
+        opacity 0.4s var(--ease-luxury),
+        transform 0.45s var(--ease-luxury),
+        margin-top 0.45s var(--ease-luxury);
+      margin-top: 0;
+    }
+
+    .shipping-collapsible-body.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+      margin-top: 22px;
+    }
+
+    .shipping-collapsible-inner {
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    /* ==================== GLOBAL UI SMOOTHNESS & UNIVERSAL RESPONSIVENESS ==================== */
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid rgba(243, 229, 171, 0.72);
+      outline-offset: 2px;
+    }
+
+    .filter-pill,
+    .gov-tab,
+    .fm-chip,
+    .btn-primary,
+    .btn-secondary,
+    .enter-btn,
+    .fm-apply-btn,
+    .fm-reset-btn,
+    .products-filter-trigger {
+      touch-action: manipulation;
+    }
+
+    .filter-pill:active,
+    .gov-tab:active,
+    .fm-chip:active,
+    .fm-apply-btn:active,
+    .fm-reset-btn:active {
+      transform: scale(0.97);
+    }
+
+    .filter-count-badge,
+    .active-results-count,
+    .filter-pill .font-num,
+    .fm-chip .font-num {
+      font-family: 'Gali', var(--font-num), 'Cairo', sans-serif !important;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    #splash-curtain {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .splash-card {
+      margin: auto;
+    }
+
+    .product-card,
+    .news-card,
+    .branch-card,
+    .review-card {
+      transition: transform 0.38s var(--ease-luxury), border-color 0.32s ease, box-shadow 0.38s ease;
+    }
+
+    @media (hover: hover) {
+      .product-card:hover,
+      .news-card:hover,
+      .branch-card:hover {
+        transform: translateY(-4px);
+      }
+    }
+
+    .modal-panel {
+      max-height: min(88vh, 88dvh);
+      overscroll-behavior: contain;
+    }
+
+    .hero-section {
+      overflow: hidden;
+    }
+
+    .hero-watermark {
+      max-width: 100vw;
+      overflow: hidden;
+    }
+
+    @media (max-width: 760px) {
+      #splash-curtain {
+        padding: 14px;
+      }
+      .splash-card {
+        padding: 28px 18px 24px;
+        border-radius: 24px;
+      }
+      .splash-crest {
+        width: 78px;
+        height: 78px;
+        margin-bottom: 16px;
+      }
+      .splash-brand-ar {
+        font-size: 1.24rem;
+        margin-bottom: 18px;
+      }
+      .splash-trivia-box {
+        padding: 15px 16px 13px;
+        min-height: 96px;
+        margin-bottom: 18px;
+      }
+      .splash-trivia-text {
+        font-size: 0.9rem;
+        line-height: 1.78;
+      }
+      .enter-btn {
+        width: 100%;
+        padding: 13px 20px;
+        font-size: 0.92rem;
+        gap: 9px;
+      }
+      .shipping-accordion-trigger {
+        padding: 16px 16px;
+        gap: 12px;
+      }
+      .shipping-trigger-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
+      .shipping-trigger-title {
+        font-size: 0.96rem;
+      }
+      .shipping-trigger-sub {
+        font-size: 0.8rem;
+      }
+      .shipping-trigger-pill {
+        display: none;
+      }
+      .shipping-controls {
+        padding: 18px 15px;
+      }
+      .gov-tabs {
+        gap: 7px;
+      }
+      .gov-tab {
+        padding: 7px 14px;
+        font-size: 0.82rem;
+      }
+      .hero-title-en {
+        letter-spacing: 0.16em;
+      }
+      .hero-cta-row {
+        gap: 10px;
+      }
+      .hero-cta-row > a,
+      .hero-cta-row > button {
+        flex: 1 1 200px;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .navbar-wrap {
+        top: 12px;
+        padding: 0 10px;
+      }
+      .nav-brand-en {
+        font-size: 0.82rem;
+        letter-spacing: 0.15em;
+      }
+      .section-shell {
+        padding: 66px 14px;
+      }
+      #audio-toggle-btn {
+        bottom: 12px;
+        left: 12px;
+        padding: 8px 12px;
+        font-size: 0.76rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.15s !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
@@ -2964,7 +3408,7 @@
   <div class="ambient-vignette" aria-hidden="true"></div>
 
   <!-- ==================== PRELOADER & AUDIO ENTRY SPLASH CURTAIN ==================== -->
-  <div id="splash-curtain" role="dialog" aria-modal="true" aria-label="شاشة الترحيب">
+  <div id="splash-curtain" class="is-loading" role="dialog" aria-modal="true" aria-label="شاشة الترحيب">
     <div class="splash-card liquid-glass">
       <div class="glass-refract-layer"></div>
       <div style="position:relative;z-index:2;">
@@ -2988,28 +3432,37 @@
         <h1 id="splash-brand-en" class="splash-brand-en gold-text">AL FARES</h1>
         <p id="splash-brand-ar" class="splash-brand-ar">شركـــة الفـــارس</p>
 
-        <!-- Horology Knowledge & Tips (Gali Font — rotates every 10 seconds) -->
-        <div id="splash-trivia-box" class="splash-trivia-box" title="انقر لقراءة معلومة أخرى">
-          <span class="splash-trivia-label">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"></circle>
-              <polyline points="12 7 12 12 15.5 14"></polyline>
-            </svg>
-            <span>من حكايات الساعات</span>
-          </span>
-          <p id="splash-trivia-text" class="splash-trivia-text"></p>
+        <!-- Loading Stage: Horology Knowledge & Preloader (visible while images & audio load) -->
+        <div id="splash-loading-stage" class="splash-loading-stage">
+          <div class="splash-loading-stage-inner">
+            <!-- Horology Knowledge & Tips (Gali Font — rotates every 10 seconds) -->
+            <div id="splash-trivia-box" class="splash-trivia-box" title="انقر لقراءة معلومة أخرى">
+              <span class="splash-trivia-label">
+                <span class="splash-trivia-live-dot" aria-hidden="true"></span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15.5 14"></polyline>
+                </svg>
+                <span>من حكايات الساعات</span>
+              </span>
+              <p id="splash-trivia-text" class="splash-trivia-text"></p>
+              <span class="splash-trivia-hint">انقر لقراءة حكاية أخرى أثناء التحميل</span>
+            </div>
+
+            <!-- Preloader Progress Bar -->
+            <div class="loader-wrap">
+              <div class="loader-meta">
+                <span id="loader-status">جاري تجهيز الصور والمقطع الصوتي...</span>
+                <span id="loader-percent" class="font-num" style="color:var(--gold-light);">0%</span>
+              </div>
+              <div class="loader-track">
+                <div id="loader-fill" class="loader-fill"></div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Preloader Progress Bar -->
-        <div class="loader-wrap">
-          <div class="loader-meta">
-            <span id="loader-status">جاري تجهيز التجربة...</span>
-            <span id="loader-percent" class="font-num" style="color:var(--gold-light);">0%</span>
-          </div>
-          <div class="loader-track">
-            <div id="loader-fill" class="loader-fill"></div>
-          </div>
-        </div>
+        <p class="splash-ready-note">تم تجهيز التشكيلة والصوتيات — مرحباً بك في عالم الفارس</p>
 
         <button id="enter-experience-btn" class="enter-btn" type="button" disabled>
           <span id="enter-btn-label">جاري التحميل...</span>
@@ -3182,7 +3635,7 @@
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
           </svg>
           <span>فلترة</span>
-          <span id="product-filter-badge" class="filter-count-badge" aria-live="polite">0</span>
+          <span id="product-filter-badge" class="filter-count-badge font-num" aria-live="polite">0</span>
         </button>
       </div>
 
@@ -3297,31 +3750,66 @@
         </p>
       </div>
 
-      <div class="shipping-controls liquid-glass">
-        <div class="glass-refract-layer"></div>
-        <div class="shipping-search-row">
-          <div class="search-input-wrap">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input id="shipping-search" type="search" placeholder="ابحث باسم الفرع، المنطقة، العنوان أو المحافظة..." autocomplete="off">
-          </div>
-          <div id="carrier-badge" class="carrier-banner">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button
+        id="shipping-accordion-trigger"
+        class="shipping-accordion-trigger"
+        type="button"
+        aria-expanded="false"
+        aria-controls="shipping-collapsible-body"
+      >
+        <span class="shipping-trigger-right">
+          <span class="shipping-trigger-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <rect x="1" y="5" width="14" height="11" rx="2"></rect>
               <path d="M15 9h4l3 3v4h-7V9z"></path>
               <circle cx="5.5" cy="18.5" r="2"></circle>
               <circle cx="18.5" cy="18.5" r="2"></circle>
             </svg>
-            <span id="carrier-name-text">شركة مسارات للشحن (باقي المحافظات)</span>
+          </span>
+          <span class="shipping-trigger-copy">
+            <span id="shipping-trigger-title" class="shipping-trigger-title">عرض دليل فروع الشحن المعتمدة</span>
+            <span class="shipping-trigger-sub">انقر لفتح قائمة المحافظات والبحث في فروع شركتي مسارات والكرم</span>
+          </span>
+        </span>
+        <span class="shipping-trigger-left">
+          <span id="shipping-trigger-pill" class="shipping-trigger-pill">افتح الدليل</span>
+          <span class="shipping-trigger-chevron" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
+        </span>
+      </button>
+
+      <div id="shipping-collapsible-body" class="shipping-collapsible-body" aria-hidden="true">
+        <div class="shipping-collapsible-inner">
+          <div class="shipping-controls liquid-glass">
+            <div class="glass-refract-layer"></div>
+            <div class="shipping-search-row">
+              <div class="search-input-wrap">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input id="shipping-search" type="search" placeholder="ابحث باسم الفرع، المنطقة، العنوان أو المحافظة..." autocomplete="off">
+              </div>
+              <div id="carrier-badge" class="carrier-banner">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="1" y="5" width="14" height="11" rx="2"></rect>
+                  <path d="M15 9h4l3 3v4h-7V9z"></path>
+                  <circle cx="5.5" cy="18.5" r="2"></circle>
+                  <circle cx="18.5" cy="18.5" r="2"></circle>
+                </svg>
+                <span id="carrier-name-text">شركة مسارات للشحن (باقي المحافظات)</span>
+              </div>
+            </div>
+
+            <div id="gov-tabs" class="gov-tabs" role="tablist" aria-label="المحافظات السورية"></div>
           </div>
+
+          <div id="branches-grid" class="branches-grid"></div>
         </div>
-
-        <div id="gov-tabs" class="gov-tabs" role="tablist" aria-label="المحافظات السورية"></div>
       </div>
-
-      <div id="branches-grid" class="branches-grid"></div>
     </section>
   </main>
 
@@ -4212,9 +4700,9 @@
     }
 
     async function preloadEverything() {
-      setLoaderProgress(20, "جاري تجهيز الخطوط والواجهة...");
+      const startTime = performance.now();
+      setLoaderProgress(12, "جاري تجهيز الخطوط والواجهة...");
 
-      // Run critical fonts + first 4 visible product images IN PARALLEL with tight non-blocking caps
       const fontsTask = (document.fonts && document.fonts.load)
         ? withTimeout(
             Promise.all([
@@ -4223,22 +4711,29 @@
               document.fonts.load("400 16px 'Gali'"),
               document.fonts.load("600 24px 'Cinzel'")
             ]),
-            1100
+            1400
           )
         : Promise.resolve();
 
-      const criticalProducts = (state.data.products || []).slice(0, 4);
+      await fontsTask;
+      setLoaderProgress(30, "جاري تحميل صور التشكيلة الفاخرة...");
+
+      const criticalProducts = (state.data.products || []).slice(0, 6);
       let loadedImgs = 0;
       const totalImgs = Math.max(criticalProducts.length, 1);
 
       const imagesTask = withTimeout(
         Promise.all(
           criticalProducts.map((p) => new Promise((resolve) => {
-            if (!p || !p.image) { resolve(); return; }
+            if (!p || !p.image) {
+              loadedImgs++;
+              resolve();
+              return;
+            }
             const img = new Image();
             const done = () => {
               loadedImgs++;
-              setLoaderProgress(28 + (loadedImgs / totalImgs) * 62, "جاري تجهيز التشكيلة الفاخرة...");
+              setLoaderProgress(30 + (loadedImgs / totalImgs) * 38, "جاري تحميل صور التشكيلة الفاخرة...");
               resolve();
             };
             img.onload = done;
@@ -4246,13 +4741,30 @@
             img.src = p.image;
           }))
         ),
-        1100
+        2200
       );
 
-      await Promise.all([fontsTask, imagesTask]);
+      await imagesTask;
+      setLoaderProgress(72, "جاري تجهيز المقطع الصوتي...");
+
+      if (audioEngine && typeof audioEngine.preload === "function") {
+        await withTimeout(audioEngine.preload(), 2500);
+      }
+      setLoaderProgress(94, "جاري اللمسات الأخيرة...");
+
+      const elapsed = performance.now() - startTime;
+      if (elapsed < 1650) {
+        await new Promise((resolve) => setTimeout(resolve, 1650 - elapsed));
+      }
 
       setLoaderProgress(100, "التجربة جاهزة للدخول");
       state.assetsReady = true;
+
+      const curtain = document.getElementById("splash-curtain");
+      if (curtain) {
+        curtain.classList.remove("is-loading");
+        curtain.classList.add("is-ready");
+      }
 
       const enterBtn = document.getElementById("enter-experience-btn");
       const enterLabel = document.getElementById("enter-btn-label");
@@ -4531,11 +5043,43 @@
         else play();
       }
 
-      function init() {
-        // Defer audio initialization until interaction or idle time so page load stays instant
+      async function preload() {
+        const src = getActiveSource();
+        if (!src) return;
+        if (!AUDIO_URL) {
+          await prepareBuffer();
+          return;
+        }
+        await new Promise((resolve) => {
+          try {
+            if (!htmlAudio) {
+              htmlAudio = new Audio(src);
+              htmlAudio.loop = true;
+              htmlAudio.volume = 0.58;
+              htmlAudio.preload = "auto";
+            }
+            if (htmlAudio.readyState >= 3) { resolve(); return; }
+            const done = () => {
+              htmlAudio.removeEventListener("canplaythrough", done);
+              htmlAudio.removeEventListener("loadeddata", done);
+              htmlAudio.removeEventListener("error", done);
+              resolve();
+            };
+            htmlAudio.addEventListener("canplaythrough", done, { once: true });
+            htmlAudio.addEventListener("loadeddata", done, { once: true });
+            htmlAudio.addEventListener("error", done, { once: true });
+            htmlAudio.load();
+          } catch (_e) {
+            resolve();
+          }
+        });
       }
 
-      return { init, play, pause, toggle };
+      function init() {
+        // Preloading is orchestrated smoothly during the splash curtain
+      }
+
+      return { init, preload, play, pause, toggle };
     })();
 
     function updateAudioUI() {
@@ -5170,7 +5714,7 @@
 
       const applyBtn = document.getElementById("fm-apply-btn");
       if (applyBtn) {
-        applyBtn.textContent = `عرض النتائج (${filteredCount} ${filteredCount === 1 ? "ساعة" : "ساعات"})`;
+        applyBtn.innerHTML = `<span>عرض النتائج</span> <span class="font-num">(${filteredCount})</span> <span>${filteredCount === 1 ? "ساعة" : "ساعات"}</span>`;
       }
 
       const bar = document.getElementById("active-filters-bar");
@@ -5211,7 +5755,7 @@
       });
 
       bar.innerHTML = `
-        <span class="active-results-count">النتائج: ${filteredCount} من أصل ${totalCount}</span>
+        <span class="active-results-count">النتائج: <span class="font-num">${filteredCount}</span> من أصل <span class="font-num">${totalCount}</span></span>
         ${chips.join("")}
         <button type="button" class="active-filter-clear-all" data-remove-filter="all">مسح الكل</button>
       `;
@@ -6386,6 +6930,24 @@
       });
 
       const govTabs = document.getElementById("gov-tabs");
+      const shippingToggleBtn = document.getElementById("shipping-accordion-trigger");
+      const shippingCollapsible = document.getElementById("shipping-collapsible-body");
+      const shippingTriggerTitle = document.getElementById("shipping-trigger-title");
+      const shippingTriggerPill = document.getElementById("shipping-trigger-pill");
+      if (shippingToggleBtn && shippingCollapsible) {
+        shippingToggleBtn.addEventListener("click", () => {
+          const isOpen = shippingCollapsible.classList.toggle("is-open");
+          shippingToggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          shippingCollapsible.setAttribute("aria-hidden", isOpen ? "false" : "true");
+          if (shippingTriggerTitle) {
+            shippingTriggerTitle.textContent = isOpen ? "إخفاء دليل فروع الشحن المعتمدة" : "عرض دليل فروع الشحن المعتمدة";
+          }
+          if (shippingTriggerPill) {
+            shippingTriggerPill.textContent = isOpen ? "إغلاق الدليل" : "افتح الدليل";
+          }
+        });
+      }
+
       const searchInput = document.getElementById("shipping-search");
 
       govTabs.addEventListener("click", (e) => {
@@ -6437,12 +6999,12 @@
 
     window.addEventListener("DOMContentLoaded", async () => {
       applyBrandLogo();
+      initTriviaRotator();
       hydrateFromLocalCache();
       applySettings();
       renderAll();
       audioEngine.init();
       initFluidCanvas();
-      initTriviaRotator();
       initInteractions();
       // Fetch live API data & preload critical fonts/images in parallel (non-blocking fast boot)
       loadAppData();
