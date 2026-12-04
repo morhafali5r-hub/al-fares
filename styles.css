@@ -4169,3 +4169,26 @@
     background: rgba(15, 2, 4, 0.84) !important;
   }
 }
+
+/* =========================================================================
+   SHIPPING DIRECTORY TITLES & COMPANY HEADINGS -> THMANYAH-BOLD
+   ========================================================================= */
+.shipping-trigger-title,
+.carrier-banner,
+.gov-tab,
+.branch-name,
+.branch-carrier-mini,
+.branch-gov-pill {
+  font-family: 'Thmanyah-Bold', 'Cairo', sans-serif !important;
+  letter-spacing: 0;
+}
+
+.branch-name {
+  font-size: 1.14rem;
+  line-height: 1.45;
+}
+
+.branch-carrier-mini {
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
