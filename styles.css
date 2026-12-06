@@ -5,11 +5,7 @@
       font-display: swap;
     }
 
-    @font-face {
-      font-family: 'Window';
-      src: url('https://cdn.jsdelivr.net/gh/morhafali5r-hub/M.F.L@main/MORHAF-Fonts/ghadim/Ghadim.ttf') format('truetype');
-      font-display: swap;
-    }
+    /* Window font removed per design update */
 
     @font-face {
       font-family: 'Gali';
@@ -51,7 +47,7 @@
          4. Cinzel        -> Luxury English Accents (AL FARES)
       */
       --font-display: 'Thmanyah-Bold', 'Cairo', serif;
-      --font-sub: 'Window', 'Cairo', sans-serif;
+      --font-sub: 'Gali', 'Cairo', sans-serif;
       --font-body: 'Gali', 'Cairo', system-ui, -apple-system, sans-serif;
       --font-num: 'Gali', 'Cairo', sans-serif;
       --font-en: 'Cinzel', Georgia, serif;
@@ -4191,4 +4187,184 @@
 .branch-carrier-mini {
   font-size: 0.84rem;
   line-height: 1.5;
+}
+
+
+/* ==================== BACKGROUND SCROLL FREEZE & MODAL CONTAINMENT ==================== */
+html.af-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+body.af-scroll-locked {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+.modal-backdrop,
+.af-drawer-backdrop {
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.modal-panel,
+.af-drawer-body,
+.af-cart-drawer,
+.mobile-drawer {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* Invisible font probe to eagerly download Qalam (V1) while browsing */
+.af-font-probe {
+  position: fixed;
+  top: -9999px;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+  font-family: 'V1', sans-serif;
+  font-size: 20px;
+  user-select: none;
+}
+
+/* ==================== SHIPPING COMPANY & BRANCH PICKER ==================== */
+.af-shipping-picker-box {
+  margin-top: 14px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(212, 175, 55, 0.08), rgba(43, 6, 12, 0.55));
+  border: 1px solid rgba(212, 175, 55, 0.32);
+}
+.af-shipping-picker-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-sub);
+  color: var(--gold-light);
+  font-size: 0.94rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.af-branch-preview-pill {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 2, 4, 0.7);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  font-size: 0.82rem;
+  color: var(--text-champagne);
+  line-height: 1.65;
+  display: none;
+}
+.af-branch-preview-pill.show {
+  display: block;
+}
+.af-order-shipping-bar {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.83rem;
+}
+.af-shipping-locked-note {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ==================== QALAM FONT LOADING STATE FOR ENVELOPE ==================== */
+.af-letter-loading {
+  min-height: 240px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  padding: 36px 20px;
+}
+.af-gold-spinner {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid rgba(212, 175, 55, 0.2);
+  border-top-color: var(--gold-light);
+  animation: afGoldSpin 0.85s linear infinite;
+}
+@keyframes afGoldSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ==================== ELECTRONIC INVOICE MODAL ==================== */
+.af-invoice-paper {
+  background: linear-gradient(160deg, rgba(28, 4, 9, 0.96), rgba(15, 2, 4, 0.98));
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  border-radius: 20px;
+  padding: 22px 20px;
+  color: var(--text-ivory);
+}
+.af-invoice-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  margin-bottom: 14px;
+}
+.af-invoice-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  font-size: 0.84rem;
+  margin-bottom: 14px;
+}
+@media (max-width: 540px) {
+  .af-invoice-meta-grid { grid-template-columns: 1fr; }
+}
+.af-invoice-items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.af-invoice-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.af-invoice-total-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.14), rgba(74, 14, 23, 0.55));
+  border: 1px solid rgba(212, 175, 55, 0.38);
+}
+.af-order-highlight {
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.85), 0 0 28px rgba(212, 175, 55, 0.25) !important;
+  transition: box-shadow 0.4s ease;
 }

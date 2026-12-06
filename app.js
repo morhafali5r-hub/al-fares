@@ -461,6 +461,90 @@
       if (navSlot) navSlot.innerHTML = `<img src="${logoUrl}" alt="${brandEn}">`;
     }
 
+    function isMusicEnabled() {
+      const s = getActiveSettings();
+      return s.musicEnabled !== false;
+    }
+
+    let qalamFontPromise = null;
+    function preloadQalamFont() {
+      if (qalamFontPromise) return qalamFontPromise;
+      if (!document.fonts || !document.fonts.load) {
+        qalamFontPromise = Promise.resolve(true);
+        return qalamFontPromise;
+      }
+      qalamFontPromise = Promise.all([
+        document.fonts.load("400 22px 'V1'", "شركة الفارس"),
+        document.fonts.load("400 18px 'V1'", "عميلنا العزيز")
+      ]).then(() => true).catch(() => false);
+      return qalamFontPromise;
+    }
+
+    async function ensureQalamFontLoaded(timeoutMs = 8000) {
+      if (!document.fonts || !document.fonts.load) return true;
+      try {
+        if (document.fonts.check("20px 'V1'", "شركة الفارس")) return true;
+      } catch (_e) {}
+      const p = preloadQalamFont();
+      await Promise.race([
+        p,
+        new Promise((resolve) => setTimeout(resolve, timeoutMs))
+      ]);
+      return true;
+    }
+
+    /* =========================================================================
+       SCROLL FREEZE MANAGER (Desktop + iOS Safari + Android)
+       ========================================================================= */
+    const scrollLockManager = (() => {
+      let locked = false;
+      let savedY = 0;
+
+      function hasAnyOpenOverlay() {
+        if (document.querySelector(".modal-backdrop.open")) return true;
+        if (document.getElementById("af-cart-drawer")?.classList.contains("open")) return true;
+        if (document.getElementById("mobile-drawer")?.classList.contains("open")) return true;
+        return false;
+      }
+
+      function lock() {
+        if (locked) return;
+        savedY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        locked = true;
+        document.documentElement.classList.add("af-scroll-locked");
+        document.body.classList.add("modal-open", "af-scroll-locked");
+        document.body.style.top = `-${savedY}px`;
+      }
+
+      function unlock() {
+        if (!locked) return;
+        locked = false;
+        document.documentElement.classList.remove("af-scroll-locked");
+        document.body.classList.remove("modal-open", "af-scroll-locked");
+        document.body.style.top = "";
+        window.scrollTo({ top: savedY, behavior: "instant" });
+      }
+
+      function sync() {
+        if (hasAnyOpenOverlay()) lock();
+        else unlock();
+      }
+
+      function initObserver() {
+        const observer = new MutationObserver(() => sync());
+        const targets = [
+          ...document.querySelectorAll(".modal-backdrop"),
+          document.getElementById("af-cart-drawer"),
+          document.getElementById("mobile-drawer")
+        ].filter(Boolean);
+        targets.forEach((el) => {
+          observer.observe(el, { attributes: true, attributeFilter: ["class"] });
+        });
+      }
+
+      return { sync, lock, unlock, initObserver };
+    })();
+
     function applySettings() {
       const s = getActiveSettings();
       const setText = (id, val) => {
@@ -524,8 +608,13 @@
       setText("footer-copy-brand", footerCopyBrand);
 
       const audioBtn = document.getElementById("audio-toggle-btn");
+      const musicOn = isMusicEnabled();
       if (audioBtn) {
         audioBtn.setAttribute("aria-label", `تشغيل أو كتم ${getTrackTitle()}`);
+        audioBtn.style.display = musicOn ? "" : "none";
+      }
+      if (!musicOn && typeof audioEngine !== "undefined" && audioEngine.pauseImmediate) {
+        audioEngine.pauseImmediate();
       }
       updateAudioUI();
       applyBrandLogo();
@@ -795,7 +884,6 @@
         ? withTimeout(
             Promise.all([
               document.fonts.load("700 24px 'Thmanyah-Bold'"),
-              document.fonts.load("400 18px 'Window'"),
               document.fonts.load("400 16px 'Gali'"),
               document.fonts.load("600 24px 'Cinzel'")
             ]),
@@ -835,9 +923,11 @@
       await imagesTask;
       setLoaderProgress(72, "جاري تجهيز المقطع الصوتي...");
 
-      if (audioEngine && typeof audioEngine.preload === "function") {
+      if (isMusicEnabled() && audioEngine && typeof audioEngine.preload === "function") {
         await withTimeout(audioEngine.preload(), 2500);
       }
+      // Preload Qalam (V1) font silently in background while user browses
+      preloadQalamFont();
       setLoaderProgress(94, "جاري اللمسات الأخيرة...");
 
       const elapsed = performance.now() - startTime;
@@ -1068,7 +1158,10 @@
         }
       }
 
+      let wasPlayingBeforeHide = false;
+
       async function play() {
+        if (!isMusicEnabled() || document.hidden) return;
         const src = getActiveSource();
         if (!src) return;
 
@@ -1126,9 +1219,41 @@
         updateAudioUI();
       }
 
+      function pauseImmediate() {
+        if (bufferSource && audioCtx) {
+          try {
+            const now = audioCtx.currentTime;
+            pauseOffset = now - startTimestamp;
+            if (gainNode) {
+              gainNode.gain.cancelScheduledValues(now);
+              gainNode.gain.setValueAtTime(0.0001, now);
+            }
+            bufferSource.stop();
+            bufferSource.disconnect();
+          } catch (_e) {}
+          bufferSource = null;
+        }
+        if (audioCtx && audioCtx.state === "running") {
+          try { audioCtx.suspend(); } catch (_e) {}
+        }
+        if (htmlAudio && !htmlAudio.paused) {
+          try { htmlAudio.pause(); } catch (_e) {}
+        }
+        state.audioPlaying = false;
+        updateAudioUI();
+      }
+
       function toggle() {
-        if (state.audioPlaying) pause();
-        else play();
+        if (!isMusicEnabled()) {
+          pauseImmediate();
+          return;
+        }
+        if (state.audioPlaying) {
+          wasPlayingBeforeHide = false;
+          pause();
+        } else {
+          play();
+        }
       }
 
       async function preload() {
@@ -1164,10 +1289,52 @@
       }
 
       function init() {
-        // Preloading is orchestrated smoothly during the splash curtain
+        // Immediately silence music when tab/app is backgrounded or closed on mobile
+        // while allowing background page loading to continue uninterrupted
+        const handleBackgroundHide = () => {
+          if (state.audioPlaying) {
+            wasPlayingBeforeHide = true;
+          }
+          pauseImmediate();
+        };
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) {
+            handleBackgroundHide();
+          } else if (wasPlayingBeforeHide && isMusicEnabled()) {
+            wasPlayingBeforeHide = false;
+            play();
+          }
+        });
+
+        window.addEventListener("pagehide", () => {
+          wasPlayingBeforeHide = false;
+          pauseImmediate();
+        });
+
+        window.addEventListener("freeze", () => {
+          handleBackgroundHide();
+        });
+
+        const isTouchMobile = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)
+          || /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+        if (isTouchMobile) {
+          window.addEventListener("blur", () => {
+            if (state.audioPlaying) {
+              wasPlayingBeforeHide = true;
+              pauseImmediate();
+            }
+          });
+          window.addEventListener("focus", () => {
+            if (!document.hidden && wasPlayingBeforeHide && isMusicEnabled()) {
+              wasPlayingBeforeHide = false;
+              play();
+            }
+          });
+        }
       }
 
-      return { init, preload, play, pause, toggle };
+      return { init, preload, play, pause, pauseImmediate, toggle };
     })();
 
     function updateAudioUI() {
@@ -1393,6 +1560,16 @@
       resolveActivePrice: (item, sel) => resolveActivePrice(item, sel),
       showCopyToast: (msg) => showCopyToast(msg),
       copyTextToClipboard: (txt) => copyTextToClipboard(txt),
+      ensureQalamFontLoaded,
+      preloadQalamFont,
+      isMusicEnabled,
+      syncScrollLock: () => scrollLockManager.sync(),
+      getShippingCarriers: () => (state.data.shipping && Array.isArray(state.data.shipping.carriers)) ? state.data.shipping.carriers : [],
+      dismissSplashForMagicLink: () => {
+        const splash = document.getElementById("splash-curtain");
+        if (splash) splash.classList.add("hidden-curtain");
+        document.body.classList.remove("splash-active");
+      },
       workerBase: API_CONFIG.BASE_URL
     };
 
@@ -2680,8 +2857,24 @@
       carriers.forEach((carrier) => {
         const govs = carrier.governorates || {};
         Object.entries(govs).forEach(([govName, branches]) => {
-          govMap.set(govName, { company: carrier.company, branches });
-          branches.forEach((b) => {
+          const branchList = Array.isArray(branches) ? branches : [];
+          const existing = govMap.get(govName);
+          if (existing) {
+            if (!existing.companies.includes(carrier.company)) {
+              existing.companies.push(carrier.company);
+              existing.company = existing.companies.join(" • ");
+            }
+            branchList.forEach((b) => {
+              existing.branches.push({ ...b, _company: carrier.company });
+            });
+          } else {
+            govMap.set(govName, {
+              company: carrier.company,
+              companies: [carrier.company],
+              branches: branchList.map((b) => ({ ...b, _company: carrier.company }))
+            });
+          }
+          branchList.forEach((b) => {
             flatList.push({ ...b, governorate: govName, company: carrier.company });
           });
         });
@@ -2736,7 +2929,7 @@
           items = active.branches.map((b) => ({
             ...b,
             governorate: state.selectedGov,
-            company: active.company
+            company: b._company || active.company
           }));
         }
       }
@@ -2822,7 +3015,7 @@
         if (!state.assetsReady) return;
         splash.classList.add("hidden-curtain");
         document.body.classList.remove("splash-active");
-        audioEngine.play();
+        if (isMusicEnabled()) audioEngine.play();
       });
 
       document.getElementById("audio-toggle-btn").addEventListener("click", () => {
@@ -3168,6 +3361,8 @@
       audioEngine.init();
       initFluidCanvas();
       initInteractions();
+      scrollLockManager.initObserver();
+      preloadQalamFont();
       // Fetch live API data & preload critical fonts/images in parallel (non-blocking fast boot)
       loadAppData();
       await preloadEverything();

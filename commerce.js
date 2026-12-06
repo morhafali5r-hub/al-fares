@@ -91,6 +91,221 @@
       .replace(/"/g, "&quot;");
   }
 
+  // =========================================================================
+  // SHIPPING HELPERS (GOVERNORATE -> COMPANY -> BRANCH)
+  // =========================================================================
+  const ALL_SYRIAN_GOVS = [
+    "حلب", "دمشق", "ريف دمشق", "دمشق وريفها", "حمص", "حماة",
+    "اللاذقية", "طرطوس", "إدلب", "درعا", "السويداء",
+    "دير الزور", "الرقة", "الحسكة", "القنيطرة"
+  ];
+
+  function normalizeArGov(str) {
+    return String(str || "")
+      .trim()
+      .replace(/[أإآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/\s+/g, " ");
+  }
+
+  function getShippingCarriers() {
+    const api = appApi();
+    if (api.getShippingCarriers) return api.getShippingCarriers();
+    const st = api.getState && api.getState();
+    return (st && st.data && st.data.shipping && Array.isArray(st.data.shipping.carriers))
+      ? st.data.shipping.carriers
+      : [];
+  }
+
+  function getAvailableGovernorates() {
+    const carriers = getShippingCarriers();
+    const set = new Set();
+    carriers.forEach((c) => {
+      Object.keys(c.governorates || {}).forEach((g) => {
+        if (g && g.trim()) set.add(g.trim());
+      });
+    });
+    const list = [];
+    ALL_SYRIAN_GOVS.forEach((g) => {
+      if (set.has(g) || !set.size) list.push(g);
+    });
+    set.forEach((g) => {
+      if (!list.includes(g)) list.push(g);
+    });
+    // Ensure standard governorates are always selectable
+    ["حلب", "دمشق", "ريف دمشق", "حمص", "حماة", "اللاذقية", "طرطوس", "إدلب", "درعا", "السويداء", "دير الزور", "الرقة", "الحسكة", "القنيطرة"].forEach((g) => {
+      if (!list.includes(g)) list.push(g);
+    });
+    return list;
+  }
+
+  // Returns [{ company, branches: [{ branch, gov, address, phone, hours, delivery, value }] }]
+  function getCompaniesForGovernorate(govInput) {
+    const target = normalizeArGov(govInput);
+    if (!target) return [];
+    const carriers = getShippingCarriers();
+    const byCompany = new Map();
+
+    carriers.forEach((carrier) => {
+      const cleanComp = String(carrier.company || "").replace(/\s*\([^)]*\)\s*/g, "").trim() || "شركة شحن";
+      const govs = carrier.governorates || {};
+      Object.entries(govs).forEach(([govName, branchList]) => {
+        const normGov = normalizeArGov(govName);
+        const isMatch = Boolean(
+          normGov === target ||
+          normGov.includes(target) ||
+          target.includes(normGov) ||
+          (target.includes("دمشق") && normGov.includes("دمشق"))
+        );
+        if (!isMatch) return;
+        const list = Array.isArray(branchList) ? branchList : [];
+        if (!list.length) return;
+        if (!byCompany.has(cleanComp)) byCompany.set(cleanComp, []);
+        const dest = byCompany.get(cleanComp);
+        list.forEach((b) => {
+          const brName = b.branch || b.name || "";
+          const value = `${cleanComp} — ${govName} — ${brName}`;
+          dest.push({
+            company: cleanComp,
+            gov: govName,
+            branch: brName,
+            address: b.address || "",
+            phone: b.phone || "",
+            hours: b.hours || "",
+            delivery: b.delivery || "",
+            centerCode: b.centerCode || "",
+            value
+          });
+        });
+      });
+    });
+
+    return Array.from(byCompany.entries()).map(([company, branches]) => ({ company, branches }));
+  }
+
+  const SHIPPING_TAG_RE = /\[الشحن المختار:\s*([^\]]+)\]/;
+
+  function parseShippingFromNote(note) {
+    const m = String(note || "").match(SHIPPING_TAG_RE);
+    return m ? m[1].trim() : "";
+  }
+
+  function stripShippingTagFromNote(note) {
+    return String(note || "").replace(SHIPPING_TAG_RE, "").trim();
+  }
+
+  function getLocalShippingOverrides() {
+    try {
+      return JSON.parse(localStorage.getItem("ALFARES_ORDER_SHIP_OVERRIDES") || "{}");
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function saveLocalShippingOverride(orderId, branchValue) {
+    try {
+      const map = getLocalShippingOverrides();
+      map[orderId] = branchValue;
+      localStorage.setItem("ALFARES_ORDER_SHIP_OVERRIDES", JSON.stringify(map));
+    } catch (_e) {}
+  }
+
+  function resolveOrderShipping(order) {
+    if (!order) return "";
+    const ov = getLocalShippingOverrides()[order.id];
+    if (ov) return ov;
+    if (order.branchName && order.branchName.trim()) return order.branchName.trim();
+    const fromNote = parseShippingFromNote(order.customerNote);
+    if (fromNote) return fromNote;
+    return "";
+  }
+
+  function canCustomerEditShipping(order) {
+    if (!order) return false;
+    return order.status === "verifying" || order.status === "verified";
+  }
+
+  function bindShippingCascade(govSel, compSel, branchSel, previewEl, initialBranchValue = "") {
+    function renderBranchPreview(brObj) {
+      if (!previewEl) return;
+      if (!brObj) {
+        previewEl.classList.remove("show");
+        previewEl.innerHTML = "";
+        return;
+      }
+      const parts = [];
+      if (brObj.address) parts.push(`<div><strong>العنوان:</strong> ${escHtml(brObj.address)}</div>`);
+      if (brObj.hours) parts.push(`<div><strong>الدوام:</strong> <span class="font-num">${escHtml(brObj.hours)}</span></div>`);
+      if (brObj.phone) parts.push(`<div><strong>هاتف الفرع:</strong> <span class="font-num" dir="ltr">${escHtml(brObj.phone)}</span></div>`);
+      if (brObj.delivery) parts.push(`<div><strong>التوصيل للمنزل:</strong> ${escHtml(brObj.delivery)}</div>`);
+      previewEl.innerHTML = parts.join("") || `<div>الفرع المختار: <strong>${escHtml(brObj.branch)}</strong></div>`;
+      previewEl.classList.add("show");
+    }
+
+    function populateBranches(companies, selectedCompany, preselectBranchVal = "") {
+      const compObj = companies.find((c) => c.company === selectedCompany);
+      if (!compObj || !compObj.branches.length) {
+        branchSel.innerHTML = `<option value="">يرجى اختيار شركة الشحن أولاً...</option>`;
+        branchSel.disabled = true;
+        renderBranchPreview(null);
+        return;
+      }
+      branchSel.disabled = false;
+      branchSel.innerHTML = `<option value="">يرجى اختيار الفرع...</option>` + compObj.branches.map((b, idx) => {
+        const extra = b.delivery ? ` (${b.delivery})` : "";
+        const sel = preselectBranchVal && (b.value === preselectBranchVal || b.branch === preselectBranchVal) ? "selected" : "";
+        return `<option value="${escHtml(b.value)}" data-br-idx="${idx}" ${sel}>${escHtml(b.branch)}${escHtml(extra)}</option>`;
+      }).join("");
+
+      const activeOpt = branchSel.options[branchSel.selectedIndex];
+      const bIdx = activeOpt && activeOpt.dataset.brIdx !== undefined ? Number(activeOpt.dataset.brIdx) : -1;
+      renderBranchPreview(bIdx >= 0 ? compObj.branches[bIdx] : null);
+
+      branchSel.onchange = () => {
+        const opt = branchSel.options[branchSel.selectedIndex];
+        const i = opt && opt.dataset.brIdx !== undefined ? Number(opt.dataset.brIdx) : -1;
+        renderBranchPreview(i >= 0 ? compObj.branches[i] : null);
+      };
+    }
+
+    function populateCompanies(preselectVal = "") {
+      const gov = govSel.value;
+      const companies = getCompaniesForGovernorate(gov);
+      if (!companies.length) {
+        compSel.innerHTML = `<option value="">لا توجد شركات مضافة لهذه المحافظة (سيتم التنسيق معك)</option>`;
+        compSel.disabled = true;
+        branchSel.innerHTML = `<option value="">سيتم التنسيق معك على أقرب فرع</option>`;
+        branchSel.disabled = true;
+        renderBranchPreview(null);
+        return;
+      }
+      compSel.disabled = false;
+      let matchedComp = "";
+      if (preselectVal) {
+        for (const c of companies) {
+          if (c.branches.some((b) => b.value === preselectVal) || preselectVal.startsWith(c.company)) {
+            matchedComp = c.company;
+            break;
+          }
+        }
+      }
+      compSel.innerHTML = `<option value="">يرجى اختيار شركة الشحن...</option>` + companies.map((c) => {
+        const sel = matchedComp === c.company ? "selected" : "";
+        return `<option value="${escHtml(c.company)}" ${sel}>${escHtml(c.company)} (${c.branches.length} ${c.branches.length === 1 ? "فرع" : "فروع"})</option>`;
+      }).join("");
+
+      populateBranches(companies, compSel.value, preselectVal);
+
+      compSel.onchange = () => {
+        populateBranches(companies, compSel.value, "");
+      };
+    }
+
+    govSel.onchange = () => populateCompanies("");
+    populateCompanies(initialBranchValue);
+  }
+
   async function apiFetch(path, method = "GET", body = null) {
     const headers = { "Content-Type": "application/json" };
     if (cState.token) headers["X-Customer-Token"] = cState.token;
@@ -436,20 +651,53 @@
 
       <div class="af-form-grid" style="margin-top:14px;">
         <div class="af-field">
-          <label>المحافظة (سيتم التنسيق معك على فرع الشحن)</label>
-          <input id="chk-gov" class="af-input" type="text" value="${escHtml(cState.customer.governorate)}">
+          <label>المحافظة *</label>
+          <select id="chk-gov" class="af-input">
+            <option value="">اختر المحافظة...</option>
+            ${getAvailableGovernorates().map((g) => {
+              const isSel = normalizeArGov(g) === normalizeArGov(cState.customer.governorate);
+              return `<option value="${escHtml(g)}" ${isSel ? "selected" : ""}>${escHtml(g)}</option>`;
+            }).join("")}
+          </select>
         </div>
         <div class="af-field">
           <label>رقم التواصل (واتساب)</label>
           <input id="chk-phone" class="af-input" type="tel" dir="ltr" value="${escHtml(cState.customer.phone)}">
         </div>
+      </div>
+
+      <div class="af-shipping-picker-box">
+        <div class="af-shipping-picker-title">
+          <span>✦ اختيار شركة الشحن والفرع حسب محافظتك</span>
+        </div>
+        <div class="af-form-grid">
+          <div class="af-field">
+            <label>شركة الشحن *</label>
+            <select id="chk-ship-company" class="af-input">
+              <option value="">يرجى اختيار شركة الشحن...</option>
+            </select>
+          </div>
+          <div class="af-field">
+            <label>فرع الاستلام *</label>
+            <select id="chk-ship-branch" class="af-input" disabled>
+              <option value="">يرجى اختيار الفرع...</option>
+            </select>
+          </div>
+        </div>
+        <div id="chk-branch-preview" class="af-branch-preview-pill"></div>
+        <div style="font-size:0.76rem;color:var(--text-muted);margin-top:8px;">
+          يمكنك تعديل شركة الشحن أو الفرع لاحقاً من صفحة «طلباتي النشطة» قبل بدء تجهيز الطلب.
+        </div>
+      </div>
+
+      <div class="af-form-grid" style="margin-top:14px;">
         <div class="af-field full">
-          <label>العنوان التفصيلي / ملاحظات حول فرع الشحن المفضّل</label>
+          <label>العنوان التفصيلي</label>
           <input id="chk-addr" class="af-input" type="text" value="${escHtml(cState.customer.address)}">
         </div>
         <div class="af-field full">
           <label>ملاحظة إضافية (اختياري)</label>
-          <input id="chk-note" class="af-input" type="text" placeholder="مثال: تغليف هدية، أو اسم فرع معين...">
+          <input id="chk-note" class="af-input" type="text" placeholder="مثال: تغليف هدية أو وقت مفضّل للاستلام...">
         </div>
       </div>
 
@@ -469,6 +717,14 @@
       <div id="chk-err" style="color:#fca5a5;font-size:0.86rem;margin-top:10px;"></div>
       <button id="chk-submit-order" type="button" class="btn-add-cart-modal" style="margin-top:16px;">تأكيد وإرسال الطلب للإدارة ✦</button>
     `;
+
+    // Bind Governorate -> Shipping Company -> Branch Cascade
+    bindShippingCascade(
+      document.getElementById("chk-gov"),
+      document.getElementById("chk-ship-company"),
+      document.getElementById("chk-ship-branch"),
+      document.getElementById("chk-branch-preview")
+    );
 
     // Bind ShamCash Direct Pay Button
     document.getElementById("btn-shamcash-direct").addEventListener("click", () => {
@@ -519,6 +775,25 @@
     document.getElementById("chk-submit-order").addEventListener("click", async () => {
       const errEl = document.getElementById("chk-err");
       errEl.textContent = "";
+      const govVal = (document.getElementById("chk-gov")?.value || "").trim();
+      const compSel = document.getElementById("chk-ship-company");
+      const branchSel = document.getElementById("chk-ship-branch");
+      const hasCarriers = compSel && !compSel.disabled;
+      const chosenCompany = hasCarriers ? compSel.value.trim() : "";
+      const chosenBranchFull = (branchSel && !branchSel.disabled) ? branchSel.value.trim() : "";
+
+      if (!govVal) {
+        errEl.textContent = "يرجى اختيار المحافظة أولاً.";
+        return;
+      }
+      if (hasCarriers && !chosenCompany) {
+        errEl.textContent = "يرجى اختيار شركة الشحن المناسبة لمحافظتك.";
+        return;
+      }
+      if (hasCarriers && !chosenBranchFull) {
+        errEl.textContent = "يرجى اختيار فرع الاستلام التابع لشركة الشحن.";
+        return;
+      }
       if (!cState.uploadedReceipt || !cState.uploadedReceipt.url) {
         errEl.textContent = "يرجى رفع صورة إشعار التحويل أولاً قبل إرسال الطلب.";
         return;
@@ -528,15 +803,21 @@
       btn.textContent = "جاري إرسال طلبك...";
       try {
         const totals = calcCartTotals();
+        const rawNote = document.getElementById("chk-note").value.trim();
+        const taggedNote = chosenBranchFull
+          ? (rawNote ? `${rawNote} | [الشحن المختار: ${chosenBranchFull}]` : `[الشحن المختار: ${chosenBranchFull}]`)
+          : rawNote;
         const payload = {
           items: cState.cart,
           totalUsd: totals.totalUsd,
           exchangeRate: getRate(),
           totalSyp: totals.totalSyp,
-          governorate: document.getElementById("chk-gov").value.trim(),
+          governorate: govVal,
+          shippingCompany: chosenCompany,
+          branchName: chosenBranchFull,
           customerPhone: document.getElementById("chk-phone").value.trim(),
           address: document.getElementById("chk-addr").value.trim(),
-          customerNote: document.getElementById("chk-note").value.trim(),
+          customerNote: taggedNote,
           receiptUrl: cState.uploadedReceipt.url,
           receiptDownloadUrl: cState.uploadedReceipt.downloadUrl,
           receiptFileId: cState.uploadedReceipt.fileId
@@ -637,8 +918,23 @@
           </div>
         ` : (o.adminNote ? `<div style="font-size:0.84rem;color:var(--text-champagne);margin-top:8px;">ملاحظة الإدارة: ${escHtml(o.adminNote)}</div>` : "");
 
+        const resolvedShip = resolveOrderShipping(o);
+        const editableShip = canCustomerEditShipping(o);
+        const shippingBarHtml = `
+          <div class="af-order-shipping-bar">
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:0.75rem;color:var(--text-muted);">شركة وفرع الشحن (${escHtml(o.governorate || "—")}):</div>
+              <div style="color:var(--gold-light);font-weight:700;margin-top:2px;">${resolvedShip ? escHtml(resolvedShip) : "لم يتم اختيار فرع بعد"}</div>
+            </div>
+            ${editableShip
+              ? `<button type="button" class="btn-glass" style="padding:7px 12px;font-size:0.78rem;" data-edit-shipping-order="${escHtml(o.id)}">تغيير الشركة / الفرع</button>`
+              : `<span class="af-shipping-locked-note">تم تثبيت الشحن لبدء التجهيز</span>`
+            }
+          </div>
+        `;
+
         return `
-          <div class="af-order-card">
+          <div class="af-order-card" data-hub-order-id="${escHtml(o.id)}" data-hub-order-num="${escHtml(o.orderNumber)}">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <div>
                 <span style="font-family:Cinzel,monospace;color:var(--gold-light);font-weight:700;">#${escHtml(o.orderNumber)}</span>
@@ -657,11 +953,29 @@
                 </div>
               `).join("")}
             </div>
+            ${shippingBarHtml}
             ${stepperHtml}
             ${readyBox}
+            <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-glass" style="flex:1;justify-content:center;padding:9px 12px;font-size:0.82rem;" data-open-invoice="${escHtml(o.id)}">عرض الفاتورة الإلكترونية</button>
+            </div>
           </div>
         `;
       }).join("");
+
+      wrap.querySelectorAll("[data-edit-shipping-order]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ord = activeOrders.find((x) => x.id === btn.dataset.editShippingOrder);
+          if (ord) openChangeShippingModal(ord);
+        });
+      });
+
+      wrap.querySelectorAll("[data-open-invoice]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ord = activeOrders.find((x) => x.id === btn.dataset.openInvoice);
+          if (ord) openInvoiceModal(ord);
+        });
+      });
 
       wrap.querySelectorAll("[data-cust-confirm-order]").forEach((btn) => {
         btn.addEventListener("click", async () => {
@@ -709,9 +1023,12 @@
               </div>
             </div>
           `).join("")}
-          <button type="button" class="btn-add-cart-modal" style="padding:11px 16px;" data-open-envelope="${o.id}">
-            <span>✉ افتح رسالة شركة الفارس الخاصة</span>
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-add-cart-modal" style="flex:1;padding:11px 14px;" data-open-envelope="${o.id}">
+              <span>✉ افتح رسالة شركة الفارس الخاصة</span>
+            </button>
+            <button type="button" class="btn-glass" style="padding:11px 14px;font-size:0.84rem;" data-open-invoice="${o.id}">الفاتورة</button>
+          </div>
         </div>
       `).join("");
 
@@ -719,6 +1036,12 @@
         btn.addEventListener("click", () => {
           const ord = deliveredOrders.find((x) => x.id === btn.dataset.openEnvelope);
           if (ord) openEnvelopeModal(ord);
+        });
+      });
+      wrap.querySelectorAll("[data-open-invoice]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const ord = deliveredOrders.find((x) => x.id === btn.dataset.openInvoice);
+          if (ord) openInvoiceModal(ord);
         });
       });
       return;
@@ -791,15 +1114,48 @@
   }
 
   // =========================================================================
-  // LUXURY WAX-SEAL ENVELOPE MODAL (ONLY V1 FONT FOR THE MESSAGE!)
+  // LUXURY WAX-SEAL ENVELOPE MODAL (WAITS FOR QALAM / V1 FONT TO LOAD!)
   // =========================================================================
-  function openEnvelopeModal(order) {
+  async function openEnvelopeModal(order) {
+    const modal = document.getElementById("af-envelope-modal");
+    const body = document.getElementById("af-envelope-body");
+    if (!modal || !body) return;
+
     const s = getSettings();
     const letterText = (order.thankYouMessage && order.thankYouMessage.trim())
       || (s.defaultThankYouMessage && s.defaultThankYouMessage.trim())
       || DEFAULT_THANKYOU_LETTER;
 
-    const body = document.getElementById("af-envelope-body");
+    const isLoaded = (() => {
+      try {
+        return Boolean(document.fonts && document.fonts.check("20px 'V1'", "شركة الفارس"));
+      } catch (_e) {
+        return false;
+      }
+    })();
+
+    modal.classList.add("open");
+
+    if (!isLoaded) {
+      body.innerHTML = `
+        <div class="af-letter-loading">
+          <div class="af-gold-spinner"></div>
+          <div style="font-family:var(--font-display);font-size:1.25rem;color:var(--gold-light);">جاري التحميل...</div>
+          <div style="font-size:0.84rem;color:var(--text-champagne);">جاري تجهيز خط الرسالة الفاخر قبل فتح الظرف</div>
+        </div>
+      `;
+      if (appApi().ensureQalamFontLoaded) {
+        await appApi().ensureQalamFontLoaded(8000);
+      } else if (document.fonts && document.fonts.load) {
+        await Promise.race([
+          document.fonts.load("400 22px 'V1'", "شركة الفارس").catch(() => {}),
+          new Promise((r) => setTimeout(r, 8000))
+        ]);
+      }
+      // If user closed modal while waiting, abort render
+      if (!modal.classList.contains("open")) return;
+    }
+
     body.innerHTML = `
       <div class="af-envelope-stage">
         <div class="af-envelope-wrap">
@@ -813,11 +1169,301 @@
         </div>
       </div>
     `;
-    document.getElementById("af-envelope-modal")?.classList.add("open");
   }
 
   function closeEnvelopeModal() {
     document.getElementById("af-envelope-modal")?.classList.remove("open");
+  }
+
+  // =========================================================================
+  // CHANGE SHIPPING COMPANY / BRANCH MODAL (ALLOWED BEFORE PREPARATION)
+  // =========================================================================
+  function openChangeShippingModal(order) {
+    if (!canCustomerEditShipping(order)) {
+      toast("لا يمكن تغيير شركة الشحن بعد بدء تجهيز الطلب");
+      return;
+    }
+    const modal = document.getElementById("af-change-shipping-modal");
+    const body = document.getElementById("af-chg-ship-body");
+    if (!modal || !body) return;
+
+    const currentShip = resolveOrderShipping(order);
+    body.innerHTML = `
+      <h3 id="af-chg-ship-title" class="gold-text" style="font-family:var(--font-display);font-size:1.4rem;margin-bottom:6px;">تعديل شركة وفرع الشحن</h3>
+      <p style="color:var(--text-champagne);font-size:0.84rem;margin-bottom:14px;">
+        الطلب <strong style="color:var(--gold-light);font-family:Cinzel,monospace;">#${escHtml(order.orderNumber)}</strong> — يمكنك تغيير شركة الشحن والفرع قبل بدء التحضير.
+      </p>
+
+      <div class="af-form-grid">
+        <div class="af-field full">
+          <label>المحافظة</label>
+          <select id="chg-ship-gov" class="af-input">
+            <option value="">اختر المحافظة...</option>
+            ${getAvailableGovernorates().map((g) => {
+              const isSel = normalizeArGov(g) === normalizeArGov(order.governorate);
+              return `<option value="${escHtml(g)}" ${isSel ? "selected" : ""}>${escHtml(g)}</option>`;
+            }).join("")}
+          </select>
+        </div>
+        <div class="af-field full">
+          <label>شركة الشحن *</label>
+          <select id="chg-ship-company" class="af-input">
+            <option value="">يرجى اختيار شركة الشحن...</option>
+          </select>
+        </div>
+        <div class="af-field full">
+          <label>فرع الاستلام *</label>
+          <select id="chg-ship-branch" class="af-input" disabled>
+            <option value="">يرجى اختيار الفرع...</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="chg-branch-preview" class="af-branch-preview-pill"></div>
+      <div id="chg-ship-err" style="color:#fca5a5;font-size:0.84rem;margin-top:10px;"></div>
+      <div id="chg-ship-wa-wrap" style="display:none;margin-top:10px;"></div>
+
+      <button type="button" id="chg-ship-save" class="btn-add-cart-modal" style="margin-top:16px;">حفظ شركة الشحن الجديدة ✦</button>
+    `;
+
+    modal.classList.add("open");
+
+    bindShippingCascade(
+      document.getElementById("chg-ship-gov"),
+      document.getElementById("chg-ship-company"),
+      document.getElementById("chg-ship-branch"),
+      document.getElementById("chg-branch-preview"),
+      currentShip
+    );
+
+    document.getElementById("chg-ship-save").addEventListener("click", async () => {
+      const errEl = document.getElementById("chg-ship-err");
+      errEl.textContent = "";
+      const gov = document.getElementById("chg-ship-gov").value.trim();
+      const compSel = document.getElementById("chg-ship-company");
+      const branchSel = document.getElementById("chg-ship-branch");
+      if (!gov) { errEl.textContent = "يرجى اختيار المحافظة."; return; }
+      if (!compSel.disabled && !compSel.value.trim()) { errEl.textContent = "يرجى اختيار شركة الشحن."; return; }
+      if (!branchSel.disabled && !branchSel.value.trim()) { errEl.textContent = "يرجى اختيار الفرع."; return; }
+
+      const newBranch = branchSel.value.trim();
+      const saveBtn = document.getElementById("chg-ship-save");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "جاري حفظ التعديل...";
+
+      try {
+        await apiFetch(`/api/orders/${encodeURIComponent(order.id)}/shipping`, "PUT", {
+          governorate: gov,
+          shippingCompany: compSel.value.trim(),
+          branchName: newBranch
+        });
+        saveLocalShippingOverride(order.id, newBranch);
+        toast("تم تحديث شركة وفرع الشحن بنجاح وإبلاغ الإدارة ✦");
+        closeChangeShippingModal();
+        await syncCustomerSession(false);
+        renderHub();
+      } catch (_err) {
+        // Fallback if Worker route not yet deployed: store locally and offer 1-click WhatsApp notice to Admin
+        saveLocalShippingOverride(order.id, newBranch);
+        const s = getSettings();
+        const waNum = String(s.whatsappNumber || "963984869135").replace(/[^0-9]/g, "");
+        const waText = encodeURIComponent(`مرحباً شركة الفارس، أرغب بتعديل فرع الشحن للطلب #${order.orderNumber} (كود العميل: ${cState.customer?.code || ""})
+المحافظة: ${gov}
+الشركة والفرع الجديد: ${newBranch}`);
+        const waWrap = document.getElementById("chg-ship-wa-wrap");
+        waWrap.style.display = "block";
+        waWrap.innerHTML = `
+          <div style="padding:12px;border-radius:12px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.35);font-size:0.82rem;color:var(--text-champagne);">
+            تم حفظ اختيارك الجديد (${escHtml(newBranch)}) في طلبك. لتأكيده فوراً لدى الإدارة اضغط أدناه:
+            <a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener" class="btn-gold" style="display:inline-flex;margin-top:8px;padding:8px 14px;font-size:0.82rem;">إرسال التعديل للإدارة عبر واتساب</a>
+          </div>
+        `;
+        renderHub();
+        saveBtn.disabled = false;
+        saveBtn.textContent = "تم الحفظ محلياً ✓";
+      }
+    });
+  }
+
+  function closeChangeShippingModal() {
+    document.getElementById("af-change-shipping-modal")?.classList.remove("open");
+  }
+
+  // =========================================================================
+  // ELECTRONIC INVOICE MODAL
+  // =========================================================================
+  function openInvoiceModal(order) {
+    const modal = document.getElementById("af-invoice-modal");
+    const body = document.getElementById("af-invoice-body");
+    if (!modal || !body || !order) return;
+
+    const stageObj = STAGES.find((s) => s.key === order.status);
+    const statusLabel = order.status === "rejected" ? "ملغى" : (stageObj ? stageObj.label : order.status);
+    const shipDisplay = resolveOrderShipping(order) || "سيتم التنسيق مع الإدارة";
+    const cleanNote = stripShippingTagFromNote(order.customerNote);
+
+    body.innerHTML = `
+      <div class="af-invoice-paper">
+        <div class="af-invoice-head">
+          <div>
+            <div style="font-family:Cinzel,serif;font-size:1.15rem;letter-spacing:0.18em;" class="gold-text">AL FARES HOROLOGY</div>
+            <div style="font-size:0.82rem;color:var(--text-champagne);margin-top:2px;">فاتورة إلكترونية معتمدة • شركة الفارس للساعات</div>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-family:Cinzel,monospace;color:var(--gold-light);font-weight:700;font-size:1.05rem;">#${escHtml(order.orderNumber)}</div>
+            <div style="font-size:0.76rem;color:var(--text-muted);">${new Date(order.createdAt).toLocaleString("ar-SY")}</div>
+          </div>
+        </div>
+
+        <div class="af-invoice-meta-grid">
+          <div><strong style="color:var(--gold-light);">العميل:</strong> ${escHtml(order.customerName || cState.customer?.fullName || "—")}</div>
+          <div><strong style="color:var(--gold-light);">الكود الخاص:</strong> <span style="font-family:Cinzel,monospace;">${escHtml(order.customerCode || cState.customer?.code || "—")}</span></div>
+          <div><strong style="color:var(--gold-light);">المحافظة:</strong> ${escHtml(order.governorate || "—")}</div>
+          <div><strong style="color:var(--gold-light);">الحالة:</strong> <span style="color:#6ee7b7;font-weight:700;">${escHtml(statusLabel)}</span></div>
+          <div style="grid-column:1/-1;"><strong style="color:var(--gold-light);">شركة وفرع الشحن:</strong> ${escHtml(shipDisplay)}</div>
+          ${order.address ? `<div style="grid-column:1/-1;"><strong style="color:var(--gold-light);">العنوان:</strong> ${escHtml(order.address)}</div>` : ""}
+          ${order.adminNote ? `<div style="grid-column:1/-1;"><strong style="color:var(--gold-light);">ملاحظة الإدارة:</strong> ${escHtml(order.adminNote)}</div>` : ""}
+          ${cleanNote ? `<div style="grid-column:1/-1;"><strong style="color:var(--gold-light);">ملاحظة العميل:</strong> ${escHtml(cleanNote)}</div>` : ""}
+        </div>
+
+        <div class="af-invoice-items">
+          ${(order.items || []).map((it) => `
+            <div class="af-invoice-item-row">
+              <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                ${it.image ? `<img src="${escHtml(it.image)}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid rgba(212,175,55,0.3);">` : ""}
+                <div>
+                  <div style="color:var(--gold-light);font-weight:700;font-size:0.9rem;">${escHtml(it.name)} × ${it.qty || 1}</div>
+                  <div style="font-size:0.76rem;color:var(--text-muted);">${it.colorName ? `اللون: ${escHtml(it.colorName)}` : ""}${it.optionsText ? ` • ${escHtml(it.optionsText)}` : ""}</div>
+                </div>
+              </div>
+              <div class="order-price-thmanyah" style="color:#fff;font-size:0.95rem;flex-shrink:0;">$${(Number(it.unitUsd || 0) * (it.qty || 1)).toLocaleString("en-US")}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="af-invoice-total-box">
+          <span style="font-family:var(--font-sub);color:var(--gold-light);font-weight:700;">الإجمالي النهائي:</span>
+          <div style="text-align:left;">
+            <div class="order-price-thmanyah gold-text" style="font-size:1.3rem;">$${Number(order.totalUsd || 0).toLocaleString("en-US")}</div>
+            <div class="order-price-thmanyah" style="font-size:0.88rem;color:var(--gold-light);">${Number(order.totalSyp || 0).toLocaleString("en-US")} ل.س</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+        <button type="button" id="af-inv-goto-track" class="btn-gold" style="flex:1;justify-content:center;">تتبع مراحل الطلب</button>
+        <button type="button" id="af-inv-close-btn" class="btn-glass">إغلاق</button>
+      </div>
+    `;
+
+    modal.classList.add("open");
+    document.getElementById("af-inv-close-btn")?.addEventListener("click", closeInvoiceModal);
+    document.getElementById("af-inv-goto-track")?.addEventListener("click", () => {
+      closeInvoiceModal();
+      openHubModal(order.status === "delivered" ? "purchases" : "orders");
+    });
+  }
+
+  function closeInvoiceModal() {
+    document.getElementById("af-invoice-modal")?.classList.remove("open");
+  }
+
+  // =========================================================================
+  // DIRECT MAGIC SHARE LINK AUTO-LOGIN (CREATED FROM ADMIN PANEL)
+  // =========================================================================
+  function decodeSharePayload(b64url) {
+    try {
+      const b64 = b64url.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64url.length + 3) % 4);
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  async function handleMagicShareLink() {
+    let raw = "";
+    const hash = window.location.hash || "";
+    const hashMatch = hash.match(/af_share=([^&]+)/);
+    if (hashMatch) raw = decodeURIComponent(hashMatch[1]);
+    if (!raw) {
+      const sp = new URLSearchParams(window.location.search);
+      raw = sp.get("af_share") || "";
+    }
+    if (!raw) return false;
+
+    const payload = decodeSharePayload(raw);
+    if (!payload) return false;
+
+    // Clean URL immediately so token/credentials don't remain visible in address bar
+    try {
+      window.history.replaceState(null, "", window.location.pathname);
+    } catch (_e) {}
+
+    // Dismiss splash screen immediately so customer lands directly in their account & order
+    if (appApi().dismissSplashForMagicLink) {
+      appApi().dismissSplashForMagicLink();
+    }
+
+    let loggedIn = false;
+    if (payload.t) {
+      cState.token = payload.t;
+      localStorage.setItem("ALFARES_CUST_TOKEN", payload.t);
+      await syncCustomerSession(false);
+      loggedIn = Boolean(cState.customer);
+    }
+
+    if (!loggedIn && payload.u && payload.p) {
+      try {
+        const res = await apiFetch("/api/customers/login", "POST", {
+          identifier: payload.u,
+          password: payload.p
+        });
+        cState.token = res.token;
+        cState.customer = res.customer;
+        localStorage.setItem("ALFARES_CUST_TOKEN", res.token);
+        await syncCustomerSession(false);
+        loggedIn = Boolean(cState.customer);
+      } catch (_err) {}
+    }
+
+    if (!loggedIn) {
+      toast("تعذر فتح رابط الحساب تلقائياً — يمكنك تسجيل الدخول بكودك الخاص");
+      openAuthModal("login");
+      return true;
+    }
+
+    const targetOrd = payload.ord
+      ? cState.orders.find((o) => o.id === payload.ord || o.orderNumber === payload.ord)
+      : cState.orders[0];
+
+    const dest = payload.tab || "orders";
+    if (dest === "invoice" && targetOrd) {
+      await openHubModal(targetOrd.status === "delivered" ? "purchases" : "orders");
+      openInvoiceModal(targetOrd);
+    } else if (dest === "purchases") {
+      await openHubModal("purchases");
+    } else if (dest === "profile") {
+      await openHubModal("profile");
+    } else {
+      const tabToOpen = (targetOrd && targetOrd.status === "delivered") ? "purchases" : "orders";
+      await openHubModal(tabToOpen);
+      if (targetOrd) {
+        setTimeout(() => {
+          const el = document.querySelector(`[data-hub-order-id="${targetOrd.id}"]`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.classList.add("af-order-highlight");
+            setTimeout(() => el.classList.remove("af-order-highlight"), 3200);
+          }
+        }, 250);
+      }
+    }
+
+    toast(`أهلاً بك يا ${(cState.customer.fullName || "").split(" ")[0]} — تم فتح حسابك وطلبك بنجاح ✦`);
+    return true;
   }
 
   // =========================================================================
@@ -962,6 +1608,8 @@
       });
     });
     document.getElementById("af-envelope-close")?.addEventListener("click", closeEnvelopeModal);
+    document.getElementById("af-chg-ship-close")?.addEventListener("click", closeChangeShippingModal);
+    document.getElementById("af-invoice-close")?.addEventListener("click", closeInvoiceModal);
     document.getElementById("af-live-banner-close")?.addEventListener("click", () => {
       document.getElementById("af-live-banner")?.classList.remove("show");
     });
@@ -970,8 +1618,10 @@
       openHubModal("orders");
     });
 
-    // Initial session sync + gentle background check every 45s when logged in
-    syncCustomerSession(true);
+    // Check if opened via Admin Direct Share Link, otherwise normal session sync
+    handleMagicShareLink().then((handled) => {
+      if (!handled) syncCustomerSession(true);
+    });
     setInterval(() => {
       if (cState.token) syncCustomerSession(true);
     }, 45000);
@@ -981,7 +1631,8 @@
     addProductToCart,
     openCartDrawer,
     openHubModal,
-    openAuthModal
+    openAuthModal,
+    openInvoiceModal
   };
 
   if (document.readyState === "loading") {
