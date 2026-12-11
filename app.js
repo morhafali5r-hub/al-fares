@@ -457,8 +457,10 @@
       const brandEn = String(s.brandNameEn || s.brand_name_en || "AL FARES").trim();
       const splashSlot = document.getElementById("splash-logo-slot");
       const navSlot = document.getElementById("nav-logo-slot");
+      const lockSlot = document.getElementById("site-lock-logo-slot");
       if (splashSlot) splashSlot.innerHTML = `<img src="${logoUrl}" alt="${brandEn} Logo">`;
       if (navSlot) navSlot.innerHTML = `<img src="${logoUrl}" alt="${brandEn}">`;
+      if (lockSlot) lockSlot.innerHTML = `<img src="${logoUrl}" alt="${brandEn} Logo">`;
     }
 
     function isMusicEnabled() {
@@ -618,6 +620,9 @@
       }
       updateAudioUI();
       applyBrandLogo();
+      if (typeof siteLockController !== "undefined" && siteLockController.sync) {
+        siteLockController.sync();
+      }
     }
 
     function normalizeProduct(raw, idx = 0) {
@@ -3352,7 +3357,335 @@
       }
     }
 
+
+    /* =========================================================================
+       SITE LOCK CONTROLLER (MANUAL LOCK, CUSTOM MESSAGE, PASSWORD & SCHEDULE)
+       ========================================================================= */
+    const DEFAULT_SITE_LOCK = {
+      manualLocked: false,
+      title: "المعـــرض مغلـــق مؤقتـــاً",
+      message: "نعمل حالياً على تحديث تشكيلة الساعات الفاخرة وتجهيز عروض مميزة لكم.\nنعود إليكم قريباً — ويسعدنا تواصلكم عبر واتساب في أي وقت.",
+      showContactButtons: true,
+      showScheduleBadge: true,
+      passwordEnabled: false,
+      passwordHash: "",
+      passwordSalt: "",
+      passwordVersion: 0,
+      scheduleEnabled: false,
+      scheduleMode: "lock_during",
+      timezone: "Asia/Damascus",
+      scheduleRules: []
+    };
+
+    function afSha256Pure(ascii) {
+      const rightRotate = (value, amount) => (value >>> amount) | (value << (32 - amount));
+      const maxWord = Math.pow(2, 32);
+      let result = "";
+      const words = [];
+      const bytes = Array.from(new TextEncoder().encode(String(ascii)));
+      const bitLen = bytes.length * 8;
+      const hash = [];
+      const k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      bytes.push(0x80);
+      while (bytes.length % 64 !== 56) bytes.push(0);
+      for (let i = 0; i < bytes.length; i++) {
+        words[i >> 2] |= bytes[i] << ((3 - (i % 4)) * 8);
+      }
+      words[words.length] = (bitLen / maxWord) | 0;
+      words[words.length] = bitLen | 0;
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = (hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] + (w[i] = i < 16 ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0)) | 0;
+          const temp2 = ((rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]))) | 0;
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j >= 0; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? "0" : "") + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    async function hashSiteLockPassword(password, salt) {
+      const payload = `AF_LOCK_V1:${String(salt || "")}:${String(password || "")}`;
+      if (window.crypto && window.crypto.subtle && typeof window.crypto.subtle.digest === "function") {
+        try {
+          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(payload));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        } catch (_e) {}
+      }
+      return afSha256Pure(payload);
+    }
+
+    function getSiteLockConfig() {
+      const s = getActiveSettings();
+      const raw = (s && s.siteLock && typeof s.siteLock === "object") ? s.siteLock : {};
+      return {
+        ...DEFAULT_SITE_LOCK,
+        ...raw,
+        scheduleRules: Array.isArray(raw.scheduleRules) ? raw.scheduleRules : []
+      };
+    }
+
+    function getTimePartsInZone(dateObj, tz) {
+      const weekMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      if (tz && tz !== "local") {
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            weekday: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+          }).formatToParts(dateObj);
+          const getP = (t) => (parts.find((p) => p.type === t) || {}).value;
+          const dayIdx = weekMap[getP("weekday")];
+          let hh = parseInt(getP("hour"), 10);
+          const mm = parseInt(getP("minute"), 10);
+          if (hh === 24) hh = 0;
+          if (Number.isFinite(dayIdx) && Number.isFinite(hh) && Number.isFinite(mm)) {
+            return { dayIdx, hour: hh, minute: mm, totalMin: hh * 60 + mm };
+          }
+        } catch (_e) {}
+      }
+      const hh = dateObj.getHours();
+      const mm = dateObj.getMinutes();
+      return { dayIdx: dateObj.getDay(), hour: hh, minute: mm, totalMin: hh * 60 + mm };
+    }
+
+    function parseTimeToMin(str) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(str || "").trim());
+      if (!m) return null;
+      const h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+      return h * 60 + min;
+    }
+
+    function isLockRuleActiveNow(rule, dayIdx, totalMin) {
+      if (!rule || rule.enabled === false) return false;
+      const days = Array.isArray(rule.days) ? rule.days.map(Number).filter((d) => d >= 0 && d <= 6) : [];
+      if (!days.length) return false;
+      if (rule.allDay) return days.includes(dayIdx);
+      const start = parseTimeToMin(rule.startTime);
+      const end = parseTimeToMin(rule.endTime);
+      if (start === null || end === null || start === end) return days.includes(dayIdx);
+      if (start < end) {
+        return days.includes(dayIdx) && totalMin >= start && totalMin < end;
+      }
+      const prevDay = (dayIdx + 6) % 7;
+      return (days.includes(dayIdx) && totalMin >= start) || (days.includes(prevDay) && totalMin < end);
+    }
+
+    function evaluateSiteLock(cfg, now = new Date()) {
+      const timeInfo = getTimePartsInZone(now, cfg.timezone || "Asia/Damascus");
+      if (cfg.manualLocked) {
+        return { locked: true, reason: "manual", activeRule: null, timeInfo };
+      }
+      if (cfg.scheduleEnabled) {
+        const rules = (cfg.scheduleRules || []).filter((r) => r && r.enabled !== false && Array.isArray(r.days) && r.days.length > 0);
+        if (rules.length > 0) {
+          const matchedRule = rules.find((r) => isLockRuleActiveNow(r, timeInfo.dayIdx, timeInfo.totalMin)) || null;
+          if (cfg.scheduleMode === "open_during") {
+            return matchedRule
+              ? { locked: false, reason: "schedule_open", activeRule: matchedRule, timeInfo }
+              : { locked: true, reason: "schedule_closed", activeRule: null, timeInfo };
+          }
+          return matchedRule
+            ? { locked: true, reason: "schedule_locked", activeRule: matchedRule, timeInfo }
+            : { locked: false, reason: "open", activeRule: null, timeInfo };
+        }
+      }
+      return { locked: false, reason: "open", activeRule: null, timeInfo };
+    }
+
+    const siteLockController = (() => {
+      const UNLOCK_STORAGE_KEY = "alfares_sitelock_unlock_v1";
+      let wired = false;
+      let timerId = null;
+
+      function isSessionUnlocked(cfg) {
+        if (!cfg.passwordEnabled || !cfg.passwordHash) return false;
+        try {
+          const saved = sessionStorage.getItem(UNLOCK_STORAGE_KEY);
+          return Boolean(saved && saved === cfg.passwordHash);
+        } catch (_e) {
+          return false;
+        }
+      }
+
+      function markSessionUnlocked(hash) {
+        try {
+          sessionStorage.setItem(UNLOCK_STORAGE_KEY, hash);
+        } catch (_e) {}
+      }
+
+      function formatDaysAr(days) {
+        const names = { 6: "السبت", 0: "الأحد", 1: "الإثنين", 2: "الثلاثاء", 3: "الأربعاء", 4: "الخميس", 5: "الجمعة" };
+        const order = [6, 0, 1, 2, 3, 4, 5];
+        const sorted = order.filter((d) => days.includes(d));
+        if (sorted.length === 7) return "يومياً";
+        return sorted.map((d) => names[d]).join("، ");
+      }
+
+      function buildScheduleHintText(cfg, evalRes) {
+        if (!cfg.showScheduleBadge || evalRes.reason === "manual") return "";
+        if (evalRes.reason === "schedule_locked" && evalRes.activeRule) {
+          const r = evalRes.activeRule;
+          const label = r.label ? `${r.label} — ` : "";
+          const range = r.allDay ? "طوال اليوم" : `من ${r.startTime} حتى ${r.endTime}`;
+          return `${label}مغلق تلقائياً (${formatDaysAr(r.days || [])} • ${range})`;
+        }
+        if (evalRes.reason === "schedule_closed") {
+          const openRules = (cfg.scheduleRules || []).filter((r) => r && r.enabled !== false && Array.isArray(r.days) && r.days.length);
+          if (openRules.length === 1) {
+            const r = openRules[0];
+            const range = r.allDay ? "طوال اليوم" : `من ${r.startTime} حتى ${r.endTime}`;
+            return `أوقات فتح الموقع: ${formatDaysAr(r.days)} • ${range}`;
+          }
+          return "الموقع مغلق حالياً خارج أوقات العمل المحددة";
+        }
+        return "";
+      }
+
+      function sync() {
+        const overlay = document.getElementById("site-lock-overlay");
+        if (!overlay) return;
+        const cfg = getSiteLockConfig();
+        const s = getActiveSettings();
+        const evalRes = evaluateSiteLock(cfg, new Date());
+        const shouldShow = evalRes.locked && !isSessionUnlocked(cfg);
+
+        // Keep brand & contact links synced
+        const brandEnEl = document.getElementById("site-lock-brand-en");
+        const brandArEl = document.getElementById("site-lock-brand-ar");
+        if (brandEnEl) brandEnEl.textContent = String(s.brandNameEn || "AL FARES").trim();
+        if (brandArEl) brandArEl.textContent = String(s.brandNameArStylized || s.brandNameAr || "شركـــة الفـــارس").trim();
+
+        const titleEl = document.getElementById("site-lock-title");
+        const msgEl = document.getElementById("site-lock-message");
+        const pillTextEl = document.getElementById("site-lock-pill-text");
+        const schedNoteEl = document.getElementById("site-lock-schedule-note");
+        const passForm = document.getElementById("site-lock-pass-form");
+        const contactsWrap = document.getElementById("site-lock-contacts");
+        const waLink = document.getElementById("site-lock-wa-link");
+        const igLink = document.getElementById("site-lock-ig-link");
+
+        if (titleEl) titleEl.textContent = (cfg.title || "").trim() || DEFAULT_SITE_LOCK.title;
+        if (msgEl) {
+          const msgTxt = (cfg.message || "").trim();
+          msgEl.textContent = msgTxt;
+          msgEl.style.display = msgTxt ? "" : "none";
+        }
+        if (pillTextEl) {
+          pillTextEl.textContent = evalRes.reason === "manual" ? "الموقع مغلق مؤقتاً" : "مغلق حسب جدول المواعيد";
+        }
+        if (schedNoteEl) {
+          const hint = buildScheduleHintText(cfg, evalRes);
+          schedNoteEl.textContent = hint;
+          schedNoteEl.style.display = hint ? "" : "none";
+        }
+        if (passForm) {
+          passForm.style.display = (cfg.passwordEnabled && cfg.passwordHash) ? "" : "none";
+        }
+        if (contactsWrap) {
+          contactsWrap.style.display = cfg.showContactButtons === false ? "none" : "flex";
+        }
+        if (waLink) {
+          const waNum = String(s.whatsappNumber || "963984869135").replace(/\D/g, "") || "963984869135";
+          waLink.href = `https://wa.me/${waNum}`;
+        }
+        if (igLink) {
+          const igUrl = String(s.instagramUrl || "https://www.instagram.com/alfaress.watch").trim();
+          igLink.href = igUrl || "https://www.instagram.com/alfaress.watch";
+        }
+
+        if (shouldShow) {
+          overlay.classList.add("is-active");
+          overlay.setAttribute("aria-hidden", "false");
+          document.body.classList.add("site-locked");
+          if (typeof audioEngine !== "undefined" && audioEngine.pauseImmediate) {
+            audioEngine.pauseImmediate();
+          }
+        } else {
+          overlay.classList.remove("is-active");
+          overlay.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("site-locked");
+        }
+      }
+
+      function init() {
+        if (wired) return;
+        wired = true;
+
+        const form = document.getElementById("site-lock-pass-form");
+        const input = document.getElementById("site-lock-pass-input");
+        const errEl = document.getElementById("site-lock-pass-error");
+        const eyeBtn = document.getElementById("site-lock-pass-eye");
+        const card = document.querySelector("#site-lock-overlay .site-lock-card");
+
+        if (eyeBtn && input) {
+          eyeBtn.addEventListener("click", () => {
+            input.type = input.type === "password" ? "text" : "password";
+          });
+        }
+
+        if (form && input) {
+          form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const cfg = getSiteLockConfig();
+            const entered = input.value;
+            if (!entered) {
+              if (errEl) errEl.textContent = "يرجى إدخال كلمة المرور أولاً";
+              return;
+            }
+            if (errEl) errEl.textContent = "";
+            const hashed = await hashSiteLockPassword(entered, cfg.passwordSalt);
+            if (hashed && hashed === cfg.passwordHash) {
+              markSessionUnlocked(cfg.passwordHash);
+              input.value = "";
+              sync();
+            } else {
+              if (errEl) errEl.textContent = "كلمة المرور غير صحيحة، يرجى المحاولة مرة أخرى";
+              if (card) {
+                card.classList.remove("shake");
+                void card.offsetWidth;
+                card.classList.add("shake");
+              }
+              input.select();
+            }
+          });
+        }
+
+        if (timerId) clearInterval(timerId);
+        timerId = setInterval(sync, 30000);
+        sync();
+      }
+
+      return { init, sync };
+    })();
+
     window.addEventListener("DOMContentLoaded", async () => {
+      siteLockController.init();
       applyBrandLogo();
       initTriviaRotator();
       hydrateFromLocalCache();
