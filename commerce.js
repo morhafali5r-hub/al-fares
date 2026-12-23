@@ -1615,8 +1615,56 @@
     }, 45000);
   }
 
+  function prepareCartFromAI(items) {
+    const api = appApi();
+    const products = (api.getState && api.getState().data.products) || [];
+    if (Array.isArray(items) && items.length) {
+      for (const req of items) {
+        const needle = String(req.productId || "").trim().toLowerCase();
+        const item = products.find(
+          (p) =>
+            String(p.id || "").toLowerCase() === needle ||
+            String(p.ref || "").toLowerCase() === needle
+        );
+        if (!item) continue;
+        const sel = api.getProductSelection ? api.getProductSelection(item) : { colorIdx: -1, optionIdxByGroup: {} };
+        const gallery = api.getProductGallery ? api.getProductGallery(item) : [];
+        const img = sel.activeImage || item.image || (gallery[0] && gallery[0].url) || "";
+        const priceLabel = api.resolveActivePrice ? api.resolveActivePrice(item, sel) : (item.price || "$0");
+        const unitUsd = api.extractUsdNumeric ? api.extractUsdNumeric(priceLabel) : 0;
+        const colorName = String(req.colorName || "").trim();
+        const qty = Math.max(1, Math.min(20, parseInt(req.qty, 10) || 1));
+        const cartKey = `${item.id}||${colorName}||`;
+        const existing = cState.cart.find((c) => c.cartKey === cartKey);
+        if (existing) {
+          existing.qty = qty;
+        } else {
+          cState.cart.push({
+            cartKey,
+            productId: item.id,
+            name: item.name,
+            nameEn: item.nameEn || "",
+            ref: item.ref || "",
+            image: img,
+            colorName,
+            optionsText: "",
+            unitUsd,
+            unitPriceLabel: priceLabel,
+            qty
+          });
+        }
+      }
+      saveCart();
+    }
+    openCheckoutModal();
+    return true;
+  }
+
   window.ALFARES_COMMERCE = {
     addProductToCart,
+    prepareCartFromAI,
+    openCheckoutModal,
+    getCartCount: () => cState.cart.reduce((s, it) => s + (it.qty || 1), 0),
     openCartDrawer,
     openHubModal,
     openAuthModal,
