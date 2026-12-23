@@ -300,6 +300,7 @@
 
   function openDrawer() {
     aiState.isOpen = true;
+    if (aiState.history.length === 0) renderWelcomeMessage();
     els.drawer.classList.add("open");
     els.drawer.setAttribute("aria-hidden", "false");
     els.fab.classList.add("is-hidden");
@@ -331,12 +332,67 @@
     });
   }
 
+  const GUEST_PROFILE_KEY = "AF_AI_GUEST_PROFILE";
+
+  function loadGuestProfile() {
+    try {
+      const raw = localStorage.getItem(GUEST_PROFILE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function saveGuestProfile(patch) {
+    try {
+      const next = { ...loadGuestProfile(), ...patch };
+      localStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(next));
+      return next;
+    } catch (_e) {
+      return patch;
+    }
+  }
+
+  function getCustomerProfilePayload() {
+    const cust = typeof commerceApi().getCustomer === "function" ? commerceApi().getCustomer() : null;
+    const guest = loadGuestProfile();
+    if (cust && cust.fullName) {
+      const firstName = String(cust.fullName).trim().split(/\s+/)[0] || cust.fullName;
+      return {
+        isLoggedIn: true,
+        fullName: cust.fullName,
+        firstName,
+        preferredTitle: guest.preferredTitle || "",
+      };
+    }
+    return {
+      isLoggedIn: false,
+      guestName: guest.guestName || "",
+      preferredTitle: guest.preferredTitle || "",
+    };
+  }
+
   function renderWelcomeMessage() {
     els.messages.innerHTML = "";
-    appendBubble(
-      "model",
-      "أهلاً بك في صالة الساعات المختارة ✦\nأخبرني بذوقك أو ميزانيتك لأرشّح لك الساعة الأنسب، أو اضغط «اطلب الآن ✦» على أي ساعة لإتمام طلبك بخطوات سريعة وموثّقة."
-    );
+    const prof = getCustomerProfilePayload();
+    if (prof.isLoggedIn && prof.firstName) {
+      const title = prof.preferredTitle || "أستاذ";
+      appendBubble(
+        "model",
+        `مرحباً ${title} ${prof.firstName} ✦\nمعك مساعد شركة الفارس، كيف أخبارك اليوم؟ كيف فيني ساعدك؟`
+      );
+    } else if (prof.guestName) {
+      const title = prof.preferredTitle || "أستاذي";
+      appendBubble(
+        "model",
+        `أهلين ${title} ${prof.guestName} ✦\nمعك مساعد شركة الفارس، كيف فيني ساعدك اليوم؟`
+      );
+    } else {
+      appendBubble(
+        "model",
+        "أهلاً وسهلاً فيك بشركة الفارس ✦\nمعك مساعدنا الذكي — كيف أخبارك اليوم؟ وكيف فيني ساعدك؟"
+      );
+    }
   }
 
   function resetConversation() {
@@ -460,7 +516,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: text,
-          history: aiState.history.slice(-8),
+          history: aiState.history.slice(-6),
+          customerProfile: getCustomerProfilePayload(),
           orderDraft: aiState.orderDraft
             ? {
                 productId: aiState.orderDraft.productId,
@@ -484,6 +541,13 @@
       if (!res.ok) {
         appendBubble("model", data.error || "عذراً، تعذر الاتصال بالمستشار الذكي حالياً. يرجى المحاولة بعد لحظات.");
         return;
+      }
+
+      if (data.guestName || data.guestTitle) {
+        const patch = {};
+        if (data.guestName) patch.guestName = data.guestName;
+        if (data.guestTitle) patch.preferredTitle = data.guestTitle;
+        saveGuestProfile(patch);
       }
 
       const replyText = data.reply || "يسعدني مساعدتك في اختيار ساعتك.";
