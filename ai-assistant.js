@@ -407,24 +407,47 @@
     renderWelcomeMessage();
   }
 
+  function dedupeReplyLoops(text) {
+    const raw = String(text || "").trim();
+    if (!raw) return "";
+    const parts = raw.split(/(?<=[.،؛!؟\n])\s+/);
+    const seen = new Set();
+    const kept = [];
+    for (const part of parts) {
+      const cleanPart = part.trim();
+      if (!cleanPart) continue;
+      const norm = cleanPart
+        .replace(/[.,،؛!؟\s]+/g, " ")
+        .replace(/أستاذي|آنستي|أستاذ|آنسة/g, "")
+        .trim()
+        .toLowerCase();
+      if (norm.length >= 6 && seen.has(norm)) continue;
+      if (norm.length >= 6) seen.add(norm);
+      kept.push(cleanPart);
+      if (kept.length >= 4) break;
+    }
+    let res = kept.join(" ").trim();
+    if (res.length > 360) res = res.slice(0, 357).replace(/\s+\S*$/, "").trim();
+    return res;
+  }
+
   function cleanBotText(raw) {
     let t = String(raw || "");
-    // If raw JSON ever leaked, extract only the "reply" field
     const m = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)"/);
     if (m && m[1]) {
       t = m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"');
     }
-    // Strip any leaked JSON keys, code fences, brackets, or non-Arabic random scripts
     t = t
       .replace(/```[\s\S]*?```/g, "")
       .replace(/"?(?:reply|productIds|action|suggestedProductId|guestName|guestTitle|extractedFields)"?\s*:/gi, "")
       .replace(/[{}\[\]`*#]/g, "")
-      .replace(/\b(?:null|undefined|true|false|none|start_order|collect_details|ready_for_confirm)\b/gi, "")
-      .replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FFa-zA-Z0-9\s.,،؛؟!?:()\-–—$%✦•\/+]/g, "")
+      .replace(/\b(?:null|undefined|true|false|none|start_order|collect_details|ready_for_confirm|open_payment)\b/gi, "")
+      .replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FFa-zA-Z0-9\s.,،؛؟!?:()\-–—$%✦•\/+@]/g, "")
+      .replace(/(?:،\s*)?على راسي(?:\s+أستاذي|\s+آنستي)?(?:\s*،)?/g, "")
       .replace(/[ \t]{2,}/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
-    return t;
+    return dedupeReplyLoops(t);
   }
 
   function appendBubble(role, text) {
@@ -590,15 +613,204 @@
     }
   }
 
+  function getHonorificTitle() {
+    const prof = getCustomerProfilePayload();
+    return prof.preferredTitle || "أستاذي";
+  }
+
+  function renderQuickPaymentCard() {
+    els.messages.querySelectorAll(".af-ai-active-step").forEach((el) => el.remove());
+    const sc = getShamCashConfig();
+    const cartCount = typeof commerceApi().getCartCount === "function" ? commerceApi().getCartCount() : 0;
+
+    const card = document.createElement("div");
+    card.className = "af-ai-order-card af-ai-confirm-card af-ai-active-step";
+    card.innerHTML = `
+      <div class="af-ai-confirm-title">طريقة الدفع الرسمية — الشام كاش ✦</div>
+      <div class="af-ai-summary-rows">
+        <div class="af-ai-summary-row"><span>اسم الحساب</span><strong>${escHtml(sc.name)}</strong></div>
+        <div class="af-ai-summary-row"><span>سعر الصرف المعتمد</span><strong>1$ = ${getExchangeRate().toLocaleString("en-US")} ل.س</strong></div>
+        <div class="af-ai-summary-row"><span>واتساب المتجر</span><strong dir="ltr">+${escHtml(getWhatsAppNumber())}</strong></div>
+      </div>
+      <div class="af-ai-confirm-actions" style="margin-top:10px;">
+        ${
+          cartCount > 0
+            ? `<button type="button" id="af-ai-open-native-cart-pay" class="af-ai-btn-gold af-ai-btn-full">فتح واجهة الدفع لسلتك (${cartCount}) ✦</button>`
+            : `<button type="button" id="af-ai-browse-for-pay" class="af-ai-btn-gold af-ai-btn-full">اختر ساعتك الآن لتجهيز الفاتورة ✦</button>`
+        }
+      </div>
+    `;
+    els.messages.appendChild(card);
+
+    card.querySelector("#af-ai-open-native-cart-pay")?.addEventListener("click", () => {
+      closeDrawer();
+      if (typeof commerceApi().openCheckoutModal === "function") {
+        commerceApi().openCheckoutModal();
+      }
+      toast(`نوّرتونا ${getHonorificTitle()} ✦ يمكنك إكمال الدفع من الواجهة النظامية`);
+    });
+
+    card.querySelector("#af-ai-browse-for-pay")?.addEventListener("click", () => {
+      sendMessage("رشحلي أفضل الساعات المتوفرة");
+    });
+
+    scrollToBottom();
+  }
+
+  function renderInvoiceAndCheckoutCard() {
+    const d = aiState.orderDraft;
+    if (!d) return;
+
+    els.messages.querySelectorAll(".af-ai-active-step").forEach((el) => el.remove());
+
+    const rate = getExchangeRate();
+    const totalUsd = d.unitPriceUsd * d.qty;
+    const totalSyp = formatSyp(totalUsd);
+    const sc = getShamCashConfig();
+
+    const colorsHtml = d.availableColors.length
+      ? `
+        <div class="af-ai-field">
+          <label>اللون المختار</label>
+          <div class="af-ai-color-pills" id="af-ai-inv-colors">
+            ${d.availableColors
+              .map(
+                (c) => `
+              <button type="button" class="af-ai-color-pill ${c === d.color ? "active" : ""}" data-color="${escHtml(c)}">
+                ${escHtml(c)}
+              </button>`
+              )
+              .join("")}
+          </div>
+        </div>`
+      : "";
+
+    const card = document.createElement("div");
+    card.className = "af-ai-order-card af-ai-confirm-card af-ai-active-step";
+    card.innerHTML = `
+      <div class="af-ai-card-head">
+        <span class="af-ai-step-badge">فاتورة الطلب الرسمية ✦</span>
+        <div class="af-ai-order-mini-prod">
+          <img src="${escHtml(d.image)}" alt="${escHtml(d.name)}" />
+          <div>
+            <strong>${escHtml(d.name)}</strong>
+            <div class="af-ai-muted">${escHtml(d.ref)} • ${escHtml(d.unitPriceLabel)}</div>
+          </div>
+        </div>
+      </div>
+
+      ${colorsHtml}
+
+      <div class="af-ai-field-row">
+        <div class="af-ai-field">
+          <label>الكمية</label>
+          <div class="af-ai-qty-stepper">
+            <button type="button" id="af-ai-inv-minus" aria-label="إنقاص">−</button>
+            <span id="af-ai-inv-qty">${d.qty}</span>
+            <button type="button" id="af-ai-inv-plus" aria-label="زيادة">+</button>
+          </div>
+        </div>
+        <div class="af-ai-field af-ai-live-total">
+          <label>إجمالي الفاتورة</label>
+          <div id="af-ai-inv-total"><strong>$${totalUsd.toLocaleString("en-US")}</strong><span>${escHtml(totalSyp)}</span></div>
+        </div>
+      </div>
+
+      <div class="af-ai-summary-rows" style="margin-top:8px;">
+        <div class="af-ai-summary-row"><span>سعر الصرف المعتمد</span><strong>1$ = ${rate.toLocaleString("en-US")} ل.س</strong></div>
+        <div class="af-ai-summary-row"><span>حساب الشام كاش</span><strong>${escHtml(sc.name)}</strong></div>
+      </div>
+
+      <div class="af-ai-confirm-actions" style="margin-top:10px;">
+        <button type="button" id="af-ai-open-native-checkout" class="af-ai-btn-gold af-ai-btn-full">
+          فتح واجهة الدفع وإتمام الطلب ✦
+        </button>
+        <button type="button" id="af-ai-switch-wa-flow" class="af-ai-btn-ghost af-ai-btn-full">
+          أو الطلب السريع عبر واتساب
+        </button>
+      </div>
+    `;
+
+    els.messages.appendChild(card);
+
+    card.querySelectorAll(".af-ai-color-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        card.querySelectorAll(".af-ai-color-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        d.color = pill.dataset.color || d.color;
+      });
+    });
+
+    const syncInvTotal = () => {
+      const tUsd = d.unitPriceUsd * d.qty;
+      const qEl = card.querySelector("#af-ai-inv-qty");
+      const tEl = card.querySelector("#af-ai-inv-total");
+      if (qEl) qEl.textContent = String(d.qty);
+      if (tEl) tEl.innerHTML = `<strong>$${tUsd.toLocaleString("en-US")}</strong><span>${escHtml(formatSyp(tUsd))}</span>`;
+    };
+
+    card.querySelector("#af-ai-inv-minus")?.addEventListener("click", () => {
+      if (d.qty > 1) {
+        d.qty -= 1;
+        syncInvTotal();
+      }
+    });
+    card.querySelector("#af-ai-inv-plus")?.addEventListener("click", () => {
+      if (d.qty < 20) {
+        d.qty += 1;
+        syncInvTotal();
+      }
+    });
+
+    card.querySelector("#af-ai-open-native-checkout")?.addEventListener("click", () => {
+      const title = getHonorificTitle();
+      closeDrawer();
+      if (typeof commerceApi().prepareCartFromAI === "function") {
+        commerceApi().prepareCartFromAI([
+          {
+            productId: d.productId,
+            colorName: d.color && d.color !== "اللون القياسي" ? d.color : "",
+            qty: d.qty,
+          },
+        ]);
+      } else if (typeof commerceApi().addProductToCart === "function") {
+        commerceApi().addProductToCart(d.productId);
+      }
+      toast(`نوّرتونا ${title} ✦ تم تجهيز الفاتورة وفتح واجهة الدفع النظامية`);
+    });
+
+    card.querySelector("#af-ai-switch-wa-flow")?.addEventListener("click", () => {
+      d.step = "collect";
+      renderOrderCollectionCard();
+    });
+
+    scrollToBottom();
+  }
+
   function handleOrderIntentFromAI(data) {
     const action = data?.action || "none";
     const ef = data?.extractedFields || {};
     const suggested = data?.suggestedProductId ? findProductById(data.suggestedProductId) : null;
 
+    if (action === "open_payment") {
+      if (suggested) {
+        startGuidedOrder(suggested, ef, true);
+        return;
+      }
+      if (aiState.orderDraft) {
+        if (ef.color) aiState.orderDraft.color = ef.color;
+        if (ef.qty) aiState.orderDraft.qty = ef.qty;
+        renderInvoiceAndCheckoutCard();
+        return;
+      }
+      renderQuickPaymentCard();
+      return;
+    }
+
     if (action === "none" && !suggested) return;
 
-    if (!aiState.orderDraft && suggested) {
-      startGuidedOrder(suggested, ef);
+    if (!aiState.orderDraft && suggested && action !== "none") {
+      startGuidedOrder(suggested, ef, true);
       return;
     }
 
@@ -613,9 +825,8 @@
       if (ef.branchName) d.branchName = ef.branchName;
       if (ef.notes) d.notes = ef.notes;
 
-      if (action === "ready_for_confirm" && isOrderDraftComplete(d)) {
-        d.step = "confirm";
-        renderOrderConfirmationCard();
+      if (action === "ready_for_confirm") {
+        renderInvoiceAndCheckoutCard();
       } else if (d.step === "collect") {
         renderOrderCollectionCard();
       }
@@ -625,7 +836,7 @@
   // -------------------------------------------------------------------------
   // Guided Order Flow: Step 1-4 Collection Card
   // -------------------------------------------------------------------------
-  function startGuidedOrder(item, prefill = {}) {
+  function startGuidedOrder(item, prefill = {}, useInvoiceCard = true) {
     const cust = typeof commerceApi().getCustomer === "function" ? commerceApi().getCustomer() : null;
     const colors = getProductColors(item);
     const usd = extractUsd(item.price);
@@ -653,7 +864,11 @@
       allowMismatchProceed: false,
     };
 
-    renderOrderCollectionCard();
+    if (useInvoiceCard) {
+      renderInvoiceAndCheckoutCard();
+    } else {
+      renderOrderCollectionCard();
+    }
   }
 
   function isOrderDraftComplete(d) {
