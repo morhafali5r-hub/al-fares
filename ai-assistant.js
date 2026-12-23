@@ -407,6 +407,26 @@
     renderWelcomeMessage();
   }
 
+  function cleanBotText(raw) {
+    let t = String(raw || "");
+    // If raw JSON ever leaked, extract only the "reply" field
+    const m = t.match(/"reply"\s*:\s*"((?:[^"\\]|\\.)*)"/);
+    if (m && m[1]) {
+      t = m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"');
+    }
+    // Strip any leaked JSON keys, code fences, brackets, or non-Arabic random scripts
+    t = t
+      .replace(/```[\s\S]*?```/g, "")
+      .replace(/"?(?:reply|productIds|action|suggestedProductId|guestName|guestTitle|extractedFields)"?\s*:/gi, "")
+      .replace(/[{}\[\]`*#]/g, "")
+      .replace(/\b(?:null|undefined|true|false|none|start_order|collect_details|ready_for_confirm)\b/gi, "")
+      .replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FFa-zA-Z0-9\s.,،؛؟!?:()\-–—$%✦•\/+]/g, "")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    return t;
+  }
+
   function appendBubble(role, text) {
     const wrap = document.createElement("div");
     wrap.className = `af-ai-msg af-ai-msg-${role}`;
@@ -550,7 +570,7 @@
         saveGuestProfile(patch);
       }
 
-      const replyText = data.reply || "يسعدني مساعدتك في اختيار ساعتك.";
+      const replyText = cleanBotText(data.reply) || "أهلين فيك ✦ كيف فيني ساعدك اليوم؟";
       appendBubble("model", replyText);
       aiState.history.push({ role: "model", text: replyText });
 
