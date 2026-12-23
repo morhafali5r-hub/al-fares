@@ -1660,7 +1660,61 @@
     return true;
   }
 
+  async function submitOrderFromAI(orderData) {
+    if (!cState.customer || !cState.token) {
+      throw new Error("يرجى تسجيل الدخول أو إنشاء حساب أولاً لتسجيل الطلب رسمياً.");
+    }
+    const chosenBranchFull = String(orderData.branchName || "").trim();
+    const rawNote = String(orderData.notes || "").trim();
+    const taggedNote = chosenBranchFull
+      ? (rawNote ? `${rawNote} | [الشحن المختار: ${chosenBranchFull}]` : `[الشحن المختار: ${chosenBranchFull}]`)
+      : rawNote;
+
+    const payload = {
+      items: Array.isArray(orderData.items) ? orderData.items : [],
+      totalUsd: Number(orderData.totalUsd) || 0,
+      exchangeRate: getRate(),
+      totalSyp: Number(orderData.totalSyp) || Math.round((Number(orderData.totalUsd) || 0) * getRate()),
+      customerName: String(orderData.fullName || cState.customer.fullName || "").trim(),
+      customerPhone: String(orderData.phone || cState.customer.phone || "").trim(),
+      governorate: String(orderData.governorate || cState.customer.governorate || "").trim(),
+      shippingCompany: String(orderData.shippingCompany || "").trim(),
+      branchName: chosenBranchFull,
+      address: String(orderData.address || cState.customer.address || chosenBranchFull || "").trim(),
+      customerNote: taggedNote,
+      receiptUrl: String(orderData.receiptUrl || "").trim(),
+      receiptDownloadUrl: String(orderData.receiptDownloadUrl || "").trim(),
+      receiptFileId: String(orderData.receiptFileId || "").trim()
+    };
+
+    const res = await apiFetch("/api/orders", "POST", payload);
+    await syncCustomerSession(false);
+    return res;
+  }
+
+  function openRegisterPrefilled(info = {}) {
+    openAuthModal("register");
+    setTimeout(() => {
+      const nameEl = document.getElementById("af-reg-name");
+      const phoneEl = document.getElementById("af-reg-phone");
+      const govEl = document.getElementById("af-reg-gov");
+      if (nameEl && info.fullName && !nameEl.value) nameEl.value = info.fullName;
+      if (phoneEl && info.phone && !phoneEl.value) phoneEl.value = info.phone;
+      if (govEl && info.governorate) {
+        const target = normalizeArGov(info.governorate);
+        for (const opt of govEl.options) {
+          if (normalizeArGov(opt.value) === target) {
+            govEl.value = opt.value;
+            break;
+          }
+        }
+      }
+    }, 80);
+  }
+
   window.ALFARES_COMMERCE = {
+    submitOrderFromAI,
+    openRegisterPrefilled,
     addProductToCart,
     prepareCartFromAI,
     openCheckoutModal,
