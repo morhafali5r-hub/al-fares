@@ -438,12 +438,19 @@
       t = m[1].replace(/\\n/g, "\n").replace(/\\"/g, '"');
     }
     t = t
+      .replace(/["']?(?:productIds|action|suggestedProductId|extractedFields|guestName|guestTitle|shippingCompany|branchName|fullName|governorate|phone)\s*[:=][\s\S]*$/i, "")
+      .replace(/<\/?assistant[\s\S]*$/i, "")
+      .replace(/\/assistant[\s\S]*$/i, "")
+      .replace(/<\|[\s\S]*$/i, "")
+      .replace(/https?:\/\/\S+/gi, "")
+      .replace(/www\.\S+/gi, "")
       .replace(/```[\s\S]*?```/g, "")
-      .replace(/"?(?:reply|productIds|action|suggestedProductId|guestName|guestTitle|extractedFields)"?\s*:/gi, "")
-      .replace(/[{}\[\]`*#]/g, "")
+      .replace(/[{}\[\]`*#<>\\]/g, "")
       .replace(/\b(?:null|undefined|true|false|none|start_order|collect_details|ready_for_confirm|open_payment)\b/gi, "")
-      .replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FFa-zA-Z0-9\s.,،؛؟!?:()\-–—$%✦•\/+@]/g, "")
+      .replace(/(?:,\s*[a-z0-9_-]{3,}){2,}/gi, "")
+      .replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FFa-zA-Z0-9\s.,،؛؟!?:()\-–—$%✦•+@]/g, "")
       .replace(/(?:،\s*)?على راسي(?:\s+أستاذي|\s+آنستي)?(?:\s*،)?/g, "")
+      .replace(/^[\s"':,،.\-]+|[\s"':,،\-]+$/g, "")
       .replace(/[ \t]{2,}/g, " ")
       .replace(/\n{3,}/g, "\n\n")
       .trim();
@@ -787,30 +794,44 @@
     scrollToBottom();
   }
 
+  function fuzzyMatchText(a, b) {
+    const norm = (s) => String(s || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
+    const na = norm(a);
+    const nb = norm(b);
+    if (!na || !nb) return false;
+    return na === nb || na.includes(nb) || nb.includes(na);
+  }
+
+  function resolveFuzzyShipping(d) {
+    const govs = getGovernorates();
+    if (d.governorate) {
+      const matchedGov = govs.find((g) => fuzzyMatchText(g, d.governorate));
+      if (matchedGov) d.governorate = matchedGov;
+    }
+    if (d.governorate && d.shippingCompany) {
+      const comps = getCompaniesByGov(d.governorate);
+      const matchedComp = comps.find((c) => fuzzyMatchText(c.name, d.shippingCompany));
+      if (matchedComp) {
+        d.shippingCompany = matchedComp.name;
+        if (d.branchName) {
+          const matchedBr = matchedComp.branches.find((br) =>
+            fuzzyMatchText(br.name || br.branch || br.address || "", d.branchName)
+          );
+          if (matchedBr) d.branchName = matchedBr.name || matchedBr.branch || matchedBr.address || d.branchName;
+        }
+      }
+    }
+  }
+
   function handleOrderIntentFromAI(data) {
     const action = data?.action || "none";
     const ef = data?.extractedFields || {};
     const suggested = data?.suggestedProductId ? findProductById(data.suggestedProductId) : null;
 
-    if (action === "open_payment") {
-      if (suggested) {
-        startGuidedOrder(suggested, ef, true);
-        return;
-      }
-      if (aiState.orderDraft) {
-        if (ef.color) aiState.orderDraft.color = ef.color;
-        if (ef.qty) aiState.orderDraft.qty = ef.qty;
-        renderInvoiceAndCheckoutCard();
-        return;
-      }
-      renderQuickPaymentCard();
-      return;
-    }
-
     if (action === "none" && !suggested) return;
 
     if (!aiState.orderDraft && suggested && action !== "none") {
-      startGuidedOrder(suggested, ef, true);
+      startGuidedOrder(suggested, ef, false);
       return;
     }
 
@@ -824,19 +845,27 @@
       if (ef.shippingCompany) d.shippingCompany = ef.shippingCompany;
       if (ef.branchName) d.branchName = ef.branchName;
       if (ef.notes) d.notes = ef.notes;
+      resolveFuzzyShipping(d);
 
-      if (action === "ready_for_confirm") {
-        renderInvoiceAndCheckoutCard();
-      } else if (d.step === "collect") {
+      if ((action === "ready_for_confirm" || action === "open_payment") && isOrderDraftComplete(d)) {
+        d.step = "confirm";
+        renderOrderConfirmationCard();
+      } else {
+        d.step = "collect";
         renderOrderCollectionCard();
       }
+      return;
+    }
+
+    if (action === "open_payment" || action === "start_order") {
+      renderQuickPaymentCard();
     }
   }
 
   // -------------------------------------------------------------------------
   // Guided Order Flow: Step 1-4 Collection Card
   // -------------------------------------------------------------------------
-  function startGuidedOrder(item, prefill = {}, useInvoiceCard = true) {
+  function startGuidedOrder(item, prefill = {}, useInvoiceCard = false) {
     const cust = typeof commerceApi().getCustomer === "function" ? commerceApi().getCustomer() : null;
     const colors = getProductColors(item);
     const usd = extractUsd(item.price);
@@ -864,6 +893,7 @@
       allowMismatchProceed: false,
     };
 
+    resolveFuzzyShipping(aiState.orderDraft);
     if (useInvoiceCard) {
       renderInvoiceAndCheckoutCard();
     } else {
@@ -1202,11 +1232,21 @@
         </div>
       </div>
 
+      <div id="af-ai-auth-gate" style="${typeof commerceApi().getCustomer === "function" && commerceApi().getCustomer() ? "display:none;" : ""}padding:10px 12px;border-radius:12px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.45);margin-bottom:10px;text-align:center;">
+        <div style="font-size:0.78rem;color:#F3E5AB;margin-bottom:8px;">
+          لتسجيل طلبك رسمياً في <strong>«طلباتي»</strong> وإرساله للإدارة، سجّل دخولك أو أنشئ حساباً سريعاً أولاً:
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" id="af-ai-open-reg-btn" class="af-ai-btn-gold" style="flex:1;">إنشاء حساب / دخول ✦</button>
+          <button type="button" id="af-ai-recheck-auth" class="af-ai-btn-ghost" style="flex:1;">تم الدخول ✓</button>
+        </div>
+      </div>
+
       <label class="af-ai-upload-zone" for="af-ai-receipt-input">
-        <input id="af-ai-receipt-input" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" />
+        <input id="af-ai-receipt-input" type="file" accept="image/jpeg,image/png,image/webp" />
         <span class="af-ai-upload-icon" aria-hidden="true">⬆</span>
-        <span class="af-ai-upload-text">رفع صورة / ملف إشعار الشام كاش</span>
-        <small>JPG • PNG • WEBP • PDF (حد أقصى 5 MB)</small>
+        <span class="af-ai-upload-text">ارفق صورة إشعار الشام كاش لإرسال الطلب للإدارة</span>
+        <small>JPG • PNG • WEBP (حد أقصى 5 MB)</small>
       </label>
 
       <div id="af-ai-verify-status" class="af-ai-verify-status" style="display:none;"></div>
@@ -1225,6 +1265,29 @@
         navigator.clipboard.writeText(sc.address).catch(() => {});
       }
       toast("تم نسخ عنوان الشام كاش بنجاح ✦");
+    });
+
+    card.querySelector("#af-ai-open-reg-btn")?.addEventListener("click", () => {
+      if (typeof commerceApi().openRegisterPrefilled === "function") {
+        commerceApi().openRegisterPrefilled({
+          fullName: d.fullName,
+          phone: d.phone,
+          governorate: d.governorate,
+        });
+      } else if (typeof commerceApi().openAuthModal === "function") {
+        commerceApi().openAuthModal("register");
+      }
+    });
+
+    card.querySelector("#af-ai-recheck-auth")?.addEventListener("click", () => {
+      const cust = typeof commerceApi().getCustomer === "function" ? commerceApi().getCustomer() : null;
+      const gate = card.querySelector("#af-ai-auth-gate");
+      if (cust) {
+        if (gate) gate.style.display = "none";
+        toast(`أهلاً ${cust.fullName} ✦ ارفع إشعار الشام كاش الآن لإرسال طلبك`);
+      } else {
+        toast("يرجى إتمام تسجيل الدخول أولاً");
+      }
     });
 
     card.querySelector("#af-ai-back-confirm")?.addEventListener("click", () => {
@@ -1337,10 +1400,20 @@
     const d = aiState.orderDraft;
     if (!d) return;
 
+    const cust = typeof commerceApi().getCustomer === "function" ? commerceApi().getCustomer() : null;
+    if (!cust) {
+      showVerifyBox(
+        statusBox,
+        "warning",
+        `<strong>تم التحقق من الإشعار ✓</strong> — لتسجيل الطلب رسمياً في حسابك وإرساله للإدارة، اضغط على زر «إنشاء حساب / دخول ✦» بالأعلى ثم أعد رفع الإشعار.`
+      );
+      return;
+    }
+
     statusBox.className = "af-ai-verify-status is-loading";
     statusBox.innerHTML = `
       <div class="af-ai-spinner" aria-hidden="true"></div>
-      <div>تم التحقق المبدئي بنجاح ✓ — جاري حفظ رابط الإيصال الموثق...</div>
+      <div>تم التحقق من الإشعار ✓ — جاري رفع الإيصال وتسجيل طلبك رسمياً للإدارة...</div>
     `;
     scrollToBottom();
 
@@ -1349,14 +1422,121 @@
       try {
         const uploaded = await commerceApi().uploadReceiptToGoogleDrive(file);
         d.receiptUpload = uploaded;
-      } catch (_uploadErr) {
-        // Non-blocking fallback: still allow WhatsApp handoff and remind customer to attach screenshot
-        d.receiptUpload = null;
+      } catch (uploadErr) {
+        showVerifyBox(statusBox, "error", `تعذر رفع صورة الإيصال: ${escHtml(uploadErr?.message || "يرجى المحاولة مجدداً")}`);
+        return;
       }
     }
 
-    d.step = "handoff";
-    renderWhatsAppHandoffCard();
+    if (!d.receiptUpload || !d.receiptUpload.url) {
+      showVerifyBox(statusBox, "error", "تعذر حفظ رابط الإيصال. يرجى المحاولة مرة أخرى.");
+      return;
+    }
+
+    const totalUsd = d.unitPriceUsd * d.qty;
+    const totalSyp = Math.round(totalUsd * getExchangeRate());
+    const fullBranchLabel = d.shippingCompany ? `${d.shippingCompany} — ${d.branchName}` : d.branchName;
+
+    try {
+      const res = await commerceApi().submitOrderFromAI({
+        items: [
+          {
+            productId: d.productId,
+            name: d.name,
+            nameEn: d.nameEn || "",
+            ref: d.ref || d.productId,
+            image: d.image || "",
+            colorName: d.color || "",
+            optionsText: "",
+            unitUsd: d.unitPriceUsd,
+            unitPriceLabel: d.unitPriceLabel || `$${d.unitPriceUsd}`,
+            qty: d.qty,
+          },
+        ],
+        totalUsd,
+        totalSyp,
+        fullName: d.fullName,
+        phone: d.phone,
+        governorate: d.governorate,
+        shippingCompany: d.shippingCompany,
+        branchName: fullBranchLabel,
+        address: fullBranchLabel,
+        notes: d.notes || "",
+        receiptUrl: d.receiptUpload.url,
+        receiptDownloadUrl: d.receiptUpload.downloadUrl || d.receiptUpload.url,
+        receiptFileId: d.receiptUpload.fileId || "",
+      });
+
+      d.officialOrder = res?.order || null;
+      d.step = "handoff";
+      renderOfficialOrderSuccessCard();
+    } catch (submitErr) {
+      showVerifyBox(
+        statusBox,
+        "error",
+        `تعذر تسجيل الطلب حالياً: ${escHtml(submitErr?.message || "يرجى المحاولة مجدداً.")}`
+      );
+    }
+  }
+
+  function renderOfficialOrderSuccessCard() {
+    const d = aiState.orderDraft;
+    if (!d) return;
+
+    els.messages.querySelectorAll(".af-ai-active-step").forEach((el) => el.remove());
+
+    const order = d.officialOrder || {};
+    const orderNum = order.orderNumber || "تم التسجيل";
+    const totalUsd = d.unitPriceUsd * d.qty;
+    const totalSyp = formatSyp(totalUsd);
+    const title = getHonorificTitle();
+    const waNumber = getWhatsAppNumber();
+    const waUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(buildVerifiedWhatsAppMessage(d))}`;
+
+    const card = document.createElement("div");
+    card.className = "af-ai-order-card af-ai-wa-card af-ai-active-step";
+    card.innerHTML = `
+      <div class="af-ai-verified-badge">
+        <span>✓</span>
+        <span>تم تسجيل طلبك رسمياً وإرساله للإدارة</span>
+      </div>
+
+      <div style="text-align:center;margin:8px 0 10px;font-size:0.82rem;color:#F3E5AB;">
+        نوّرتونا ${escHtml(title)} ✦ طلبك الآن بانتظار المراجعة وتقدر تتابعه لحظة بلحظة من «طلباتي».
+      </div>
+
+      <div class="af-ai-summary-rows">
+        <div class="af-ai-summary-row"><span>رقم الطلب الرسمي</span><strong dir="ltr" class="af-ai-gold-txt">${escHtml(orderNum)}</strong></div>
+        <div class="af-ai-summary-row"><span>الساعة</span><strong>${escHtml(d.name)} × ${d.qty}</strong></div>
+        <div class="af-ai-summary-row"><span>الإجمالي</span><strong>$${totalUsd.toLocaleString("en-US")} (${escHtml(totalSyp)})</strong></div>
+        <div class="af-ai-summary-row"><span>الشحن</span><strong>${escHtml(d.governorate)} — ${escHtml(d.shippingCompany)} (${escHtml(d.branchName)})</strong></div>
+        ${
+          d.receiptUpload?.url
+            ? `<div class="af-ai-summary-row"><span>إشعار الشام كاش</span><a href="${escHtml(d.receiptUpload.url)}" target="_blank" rel="noopener noreferrer" class="af-ai-link">تم الحفظ والإرسال ↗</a></div>`
+            : ""
+        }
+      </div>
+
+      <div class="af-ai-confirm-actions" style="margin-top:10px;">
+        <button type="button" id="af-ai-view-my-orders" class="af-ai-btn-gold af-ai-btn-full">
+          عرض طلبي في «طلباتي» ✦
+        </button>
+        <a href="${escHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="af-ai-btn-ghost af-ai-btn-full" style="text-align:center;text-decoration:none;">
+          نسخة اختيارية عبر واتساب
+        </a>
+      </div>
+    `;
+
+    els.messages.appendChild(card);
+    scrollToBottom();
+    toast(`تم تسجيل طلبك رقم ${orderNum} بنجاح ✦ نوّرتونا ${title}`);
+
+    card.querySelector("#af-ai-view-my-orders")?.addEventListener("click", () => {
+      closeDrawer();
+      if (typeof commerceApi().openHubModal === "function") {
+        commerceApi().openHubModal("orders");
+      }
+    });
   }
 
   function showVerifyBox(boxEl, type, htmlContent) {
