@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://alfares-company.com/sitemap.xml
